@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>da Mary | Sex shop e lingerie</title>
+  <meta name="description" content="da Mary — Sex shop e lingerie em Pinhão - PR. Lingerie, pijamas, biquínis, modeladoras e prazer com atendimento discreto pelo WhatsApp e embalagem sigilosa.">
+  <meta name="theme-color" content="#1A1A1A">
+
+  <!-- Favicon / Ícone da Loja -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+
+  <!-- Prevenção de Cache em Navegadores Móveis -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!-- Estilos e Design System -->
+  <link rel="stylesheet" href="style.css?v=3.2">
+
+  <!-- Firebase Compat CDN (v9.23.0) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <!-- Camada de Dados e Fallback -->
+  <script src="firebase-config.js?v=3.2"></script>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       Animação de Entrada (Logo Fade + Gota Rosa + Ondulação)
+       ========================================================================== -->
+  <div id="introSplash" class="intro-splash is-hidden" aria-hidden="true">
+    <div class="intro-stage">
+      <div class="intro-logo-wrap">
+        <img
+          src="assets/logo.png"
+          alt="da Mary - Sex shop e lingerie"
+          class="intro-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.add('visible');"
+        >
+        <div class="intro-logo-fallback">
+          <span class="fallback-name">da Mary</span>
+          <span class="fallback-sub">Sex shop e lingerie</span>
+        </div>
+      </div>
+
+      <div class="intro-drop-zone">
+        <!-- Gota rosa inspirada na gota da letra "y" da logo -->
+        <svg class="intro-drop" viewBox="0 0 24 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1.5C12 1.5 22 14.2 22 22C22 27.8 17.52 32.5 12 32.5C6.48 32.5 2 27.8 2 22C2 14.2 12 1.5 12 1.5Z" fill="#C45A7C"/>
+          <path d="M8.5 21.5C8.5 18.4 10.2 14.6 11.4 12.6" stroke="#F8D8E2" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.7"/>
+        </svg>
+        <span class="intro-ripple r1"></span>
+        <span class="intro-ripple r2"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       Aviso 18+ Suave (Primeira Visita)
+       ========================================================================== -->
+  <div id="ageGateModal" class="modal-overlay age-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
+    <div class="modal-card age-gate-card">
+      <div class="age-gate-badge" aria-hidden="true">18+</div>
+      <h2 id="ageGateTitle" class="age-gate-title">Conteúdo para maiores de 18 anos</h2>
+      <p class="age-gate-text">
+        Bem-vinda à <strong>da Mary</strong> — Sex shop e lingerie. Nosso catálogo reúne peças de moda íntima e produtos de bem-estar destinados exclusivamente a maiores de 18 anos.
+      </p>
+      <div class="age-gate-buttons">
+        <button id="btnAgeAccept" class="btn-primary" type="button">Tenho 18 anos ou mais</button>
+        <button id="btnAgeReject" class="btn-secondary" type="button">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       Header Principal (#1A1A1A Grafite)
+       ========================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo-wrapper" aria-label="Página Inicial - da Mary, Sex shop e lingerie">
+        <img
+          src="assets/logo.png"
+          alt="da Mary - Sex shop e lingerie"
+          class="brand-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.add('visible');"
+        >
+        <span class="brand-text-fallback">
+          <span class="brand-title">da Mary</span>
+          <span class="brand-subtitle">Sex shop e lingerie</span>
+        </span>
+      </a>
+
+      <!-- Navegação Desktop -->
+      <nav class="header-nav" aria-label="Navegação Principal">
+        <a href="#catalogo" class="header-nav-link">Catálogo</a>
+        <a href="#avaliacoes" class="header-nav-link">Avaliações</a>
+        <a href="#localizacao" class="header-nav-link">Localização</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Botão Menu Mobile -->
+        <button id="btnOpenMobileMenu" class="btn-header-icon btn-mobile-menu" type="button" aria-label="Abrir Menu de Categorias">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+
+        <!-- Botão Modo Discreto -->
+        <button id="btnToggleDiscrete" class="btn-header-icon" type="button" title="Alternar Modo Discreto (desfoca fotos e altera o título da aba)" aria-pressed="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+          <span id="discreteLabel" class="nav-btn-text">Discreto</span>
+        </button>
+
+        <!-- Botão Painel Admin -->
+        <a href="admin.html" class="btn-header-icon" title="Acessar Painel da Loja" aria-label="Painel Administrativo">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span class="nav-btn-text">Painel</span>
+        </a>
+
+        <!-- Botão Abrir Sacola -->
+        <button id="btnOpenCart" class="btn-header-icon" type="button" aria-label="Abrir Sacola de Compras">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="nav-btn-text">Sacola</span>
+          <span id="cartCountBadge" class="cart-counter">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       Menu Lateral Mobile (Categorias na ordem oficial + Seções)
+       ========================================================================== -->
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay" aria-hidden="true">
+    <aside class="mobile-menu-drawer" aria-label="Menu de Navegação e Categorias">
+      <div class="mobile-menu-head">
+        <div>
+          <strong style="font-family: var(--font-serif); font-style: italic; color: var(--rose-primary); font-size: 1.25rem;">da Mary</strong>
+          <div style="font-size: 0.7rem; letter-spacing: 1.8px; text-transform: uppercase; color: var(--rose-gold-light);">Sex shop e lingerie</div>
+        </div>
+        <button id="btnCloseMobileMenu" class="btn-close" style="color: var(--text-on-dark);" aria-label="Fechar Menu">&times;</button>
+      </div>
+
+      <div class="mobile-menu-body">
+        <div class="mobile-menu-label">Categorias</div>
+        <ul class="mobile-menu-list" id="mobileCategoryMenu">
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="all"><span>Todas as peças</span><span>&rsaquo;</span></button></li>
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="Sexshop"><span>Sexshop</span><span>&rsaquo;</span></button></li>
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="Lingerie"><span>Lingerie</span><span>&rsaquo;</span></button></li>
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="Pijamas"><span>Pijamas</span><span>&rsaquo;</span></button></li>
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="Biquínis"><span>Biquínis</span><span>&rsaquo;</span></button></li>
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="Modeladoras"><span>Modeladoras</span><span>&rsaquo;</span></button></li>
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="Novidades"><span>Novidades</span><span>&rsaquo;</span></button></li>
+          <li><button type="button" class="mobile-menu-item" data-menu-cat="Promoções"><span>Promoções</span><span>&rsaquo;</span></button></li>
+        </ul>
+
+        <div class="mobile-menu-label">Atalhos</div>
+        <ul class="mobile-menu-list">
+          <li><a href="#avaliacoes" class="mobile-menu-item mobile-nav-anchor"><span>O que dizem da da Mary</span><span>&rsaquo;</span></a></li>
+          <li><a href="#localizacao" class="mobile-menu-item mobile-nav-anchor"><span>Onde estamos</span><span>&rsaquo;</span></a></li>
+          <li><a href="https://wa.me/5542988047905?text=Ol%C3%A1%2C%20Mary!%20Gostaria%20de%20um%20atendimento%20discreto." target="_blank" rel="noopener noreferrer" class="mobile-menu-item js-wa-direct"><span>Falar no WhatsApp</span><span>&rsaquo;</span></a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==========================================================================
+       Hero em Tela Cheia (assets/hero.jpg + Fallback Blush + Parallax + Pétalas)
+       ========================================================================== -->
+  <section id="heroSection" class="hero-section">
+    <div class="hero-bg-media" id="heroParallaxBg" aria-hidden="true">
+      <!-- Coloque a imagem gerada em assets/hero.jpg (enquanto não existir, usa o degradê blush/rosa como fallback) -->
+      <img
+        id="heroBgImg"
+        class="hero-bg-img"
+        src="assets/hero.jpg"
+        alt=""
+      >
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <!-- Corações e pétalas sutis flutuando em baixa opacidade -->
+    <div class="hero-floating-layer" aria-hidden="true">
+      <svg class="float-item" style="left: 8%; width: 18px; --dur: 17s; --delay: 0s; --drift: 26px; --rot: 40deg; --max-op: 0.16;" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <svg class="float-item" style="left: 22%; width: 22px; --dur: 21s; --delay: 3s; --drift: -22px; --rot: -65deg; --max-op: 0.13;" viewBox="0 0 24 32" fill="currentColor">
+        <path d="M12 2C17 8 21 15 18 23C16 28 12 30 12 30C12 30 8 28 6 23C3 15 7 8 12 2Z"/>
+      </svg>
+      <svg class="float-item" style="left: 39%; width: 14px; --dur: 19s; --delay: 6s; --drift: 18px; --rot: 50deg; --max-op: 0.14;" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <svg class="float-item" style="left: 58%; width: 24px; --dur: 23s; --delay: 2s; --drift: -30px; --rot: 75deg; --max-op: 0.12;" viewBox="0 0 24 32" fill="currentColor">
+        <path d="M12 2C17 8 21 15 18 23C16 28 12 30 12 30C12 30 8 28 6 23C3 15 7 8 12 2Z"/>
+      </svg>
+      <svg class="float-item" style="left: 74%; width: 16px; --dur: 16s; --delay: 8s; --drift: 20px; --rot: -45deg; --max-op: 0.15;" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <svg class="float-item" style="left: 88%; width: 20px; --dur: 20s; --delay: 4.5s; --drift: -18px; --rot: 60deg; --max-op: 0.13;" viewBox="0 0 24 32" fill="currentColor">
+        <path d="M12 2C17 8 21 15 18 23C16 28 12 30 12 30C12 30 8 28 6 23C3 15 7 8 12 2Z"/>
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-kicker">da Mary &bull; Sex shop e lingerie</div>
+      <h1 class="hero-title">Sinta-se desejada.<br>Sinta-se <em>você.</em></h1>
+      <p class="hero-tagline">
+        Lingerie, pijamas, biquínis e prazer, com atendimento discreto pelo WhatsApp.
+      </p>
+      <div class="hero-actions">
+        <a href="#catalogo" class="btn-primary">Ver catálogo</a>
+        <a
+          href="https://wa.me/5542988047905?text=Ol%C3%A1%2C%20Mary!%20Vim%20pelo%20cat%C3%A1logo%20da%20Mary%20e%20gostaria%20de%20conversar."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary js-wa-direct"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12 20.08c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.134 8.134 0 0 1-1.25-4.31c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.41 3.61 2.41 5.8 0 4.52-3.68 8.17-8.17 8.17zm4.49-6.13c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.12-.22-.19-.47-.32z"/>
+          </svg>
+          Falar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Faixa de Confiança
+       ========================================================================== -->
+  <section class="trust-bar reveal" aria-label="Diferenciais da loja">
+    <div class="trust-inner">
+      <div class="trust-item">
+        <span class="trust-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </span>
+        <span>Atendimento discreto</span>
+      </div>
+
+      <div class="trust-item">
+        <span class="trust-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+        </span>
+        <span>Pedido pelo WhatsApp</span>
+      </div>
+
+      <div class="trust-item">
+        <span class="trust-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </span>
+        <span>Embalagem sigilosa</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Catálogo Principal (Busca + Categorias na ordem oficial + Grade de Cards)
+       ========================================================================== -->
+  <main id="catalogo" class="catalog-section">
+    <div class="section-heading-wrap reveal">
+      <span class="section-eyebrow">Coleção da Mary</span>
+      <h2 class="section-title">Escolha no seu tempo</h2>
+      <p class="section-subtitle">
+        Peças selecionadas com carinho. Peça diretamente pelo WhatsApp ou monte sua sacola com total privacidade.
+      </p>
+    </div>
+
+    <!-- Barra de Busca Instantânea -->
+    <div class="search-box-wrapper reveal">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" id="catalogSearch" class="search-input" placeholder="Buscar por peça, modelo ou código..." autocomplete="off" aria-label="Buscar produtos no catálogo">
+    </div>
+
+    <!-- Filtros de Categorias (Ordem oficial obrigatória) -->
+    <nav class="categories-bar reveal" aria-label="Filtrar por categoria">
+      <ul class="categories-list" id="categoryList">
+        <li><button class="category-pill active" data-cat="all" type="button">Todas</button></li>
+        <li><button class="category-pill" data-cat="Sexshop" type="button">Sexshop</button></li>
+        <li><button class="category-pill" data-cat="Lingerie" type="button">Lingerie</button></li>
+        <li><button class="category-pill" data-cat="Pijamas" type="button">Pijamas</button></li>
+        <li><button class="category-pill" data-cat="Biquínis" type="button">Biquínis</button></li>
+        <li><button class="category-pill" data-cat="Modeladoras" type="button">Modeladoras</button></li>
+        <li><button class="category-pill" data-cat="Novidades" type="button">Novidades</button></li>
+        <li><button class="category-pill" data-cat="Promoções" type="button">Promoções</button></li>
+      </ul>
+    </nav>
+
+    <div class="catalog-toolbar reveal">
+      <h3 class="catalog-title" id="currentSectionTitle">Todas as peças</h3>
+      <span class="products-count" id="productsCount">Carregando itens...</span>
+    </div>
+
+    <!-- Grade de Produtos -->
+    <div class="products-grid" id="productsGrid" aria-live="polite">
+      <!-- Renderizado dinamicamente via JavaScript -->
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       Seção de Avaliações ("O que dizem da da Mary")
+       ========================================================================== -->
+  <section id="avaliacoes" class="reviews-section">
+    <div class="reviews-inner">
+      <div class="section-heading-wrap reveal">
+        <span class="section-eyebrow">Carinho de quem já comprou</span>
+        <h2 class="section-title">O que dizem da da Mary</h2>
+        <div class="reviews-stars-summary" aria-label="Avaliação 5 estrelas">
+          <span aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+          <span>Atendimento acolhedor e sigilo elogiado</span>
+        </div>
+      </div>
+
+      <div class="reviews-grid">
+        <article class="review-card reveal" style="transition-delay: 60ms;">
+          <div class="review-stars" aria-label="5 de 5 estrelas">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-quote">
+            "Atendimento maravilhoso pelo WhatsApp, super delicado e sem pressa. A lingerie vestiu perfeitamente e chegou em uma embalagem totalmente discreta."
+          </p>
+          <span class="review-author">Cliente verificada &bull; Pinhão - PR</span>
+        </article>
+
+        <article class="review-card reveal" style="transition-delay: 140ms;">
+          <div class="review-stars" aria-label="5 de 5 estrelas">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-quote">
+            "Amei os pijamas e os biquínis! Tecido super confortável, acabamento impecável e a Mary ajuda a escolher o tamanho certo com muito carinho."
+          </p>
+          <span class="review-author">Cliente verificada &bull; Pinhão - PR</span>
+        </article>
+
+        <article class="review-card reveal" style="transition-delay: 220ms;">
+          <div class="review-stars" aria-label="5 de 5 estrelas">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-quote">
+            "Me senti super à vontade para tirar dúvidas. Entrega rápida, embalagem sigilosa e produtos de excelente qualidade. Recomendo de olhos fechados!"
+          </p>
+          <span class="review-author">Cliente verificada &bull; Pinhão - PR</span>
+        </article>
+      </div>
+
+      <!-- TODO: Trocar o link abaixo pelo link direto de avaliações do Google (Google Business Profile) assim que disponível -->
+      <div class="reviews-cta reveal">
+        <a
+          href="https://maps.app.goo.gl/UGQbq3ZsxvAst3xs8"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary"
+        >
+          Avaliar no Google
+        </a>
+        <!-- TODO: Trocar o link abaixo pelo link direto da aba de avaliações do Google -->
+        <a
+          href="https://maps.app.goo.gl/UGQbq3ZsxvAst3xs8"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary"
+        >
+          Ver avaliações
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Seção de Localização (Antes do Rodapé)
+       ========================================================================== -->
+  <section id="localizacao" class="location-section">
+    <div class="location-inner">
+      <div class="location-card reveal">
+        <div class="location-address-block">
+          <span class="location-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Onde estamos
+          </span>
+          <h2 class="location-title">Visite a da Mary ou fale conosco</h2>
+          <p class="location-address">
+            <strong>Endereço:</strong><br>
+            Rádio Pioneira, Travessa Parque das Crianças, próximo a Lindouro,<br>
+            Pinhão - PR, CEP 85170-070
+          </p>
+          <div style="margin-top: 4px;">
+            <a
+              href="https://maps.app.goo.gl/UGQbq3ZsxvAst3xs8"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary"
+              style="width: auto; padding: 13px 28px;"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+              </svg>
+              Como chegar
+            </a>
+          </div>
+        </div>
+
+        <div class="location-actions-grid">
+          <a
+            href="https://wa.me/5542988047905?text=Ol%C3%A1%2C%20Mary!%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="location-link-card js-wa-direct"
+          >
+            <span class="location-link-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12 20.08c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.134 8.134 0 0 1-1.25-4.31c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.41 3.61 2.41 5.8 0 4.52-3.68 8.17-8.17 8.17zm4.49-6.13c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.12-.22-.19-.47-.32z"/>
+              </svg>
+            </span>
+            <span class="location-link-text">
+              <strong>WhatsApp da Mary</strong>
+              <span>(42) 98804-7905 &bull; Atendimento discreto</span>
+            </span>
+          </a>
+
+          <a
+            href="https://www.instagram.com/maristelarozetti/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="location-link-card"
+          >
+            <span class="location-link-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </span>
+            <span class="location-link-text">
+              <strong>Instagram</strong>
+              <span>@maristelarozetti &bull; Novidades e inspirações</span>
+            </span>
+          </a>
+
+          <a
+            href="https://maps.app.goo.gl/UGQbq3ZsxvAst3xs8"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="location-link-card"
+          >
+            <span class="location-link-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+            <span class="location-link-text">
+              <strong>Google Maps</strong>
+              <span>Abrir rota para Pinhão - PR</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Modal de Variações / Opções do Produto (Sacola)
+       ========================================================================== -->
+  <div id="variationModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
+    <div class="modal-card">
+      <button class="btn-close" id="btnCloseVariationModal" style="position: absolute; top: 14px; right: 14px;" aria-label="Fechar">&times;</button>
+      <h3 id="modalProductTitle" class="card-title" style="margin-bottom: 6px; padding-right: 36px;">Nome do Produto</h3>
+      <div id="modalProductPrice" class="price-current" style="margin-bottom: 16px;">R$ 0,00</div>
+
+      <div class="form-group" id="variationsGroup">
+        <label class="section-label">Escolha o Tamanho:</label>
+        <div id="modalSizePills" class="size-pills-group" role="group" aria-label="Tamanhos disponíveis">
+          <!-- Pílulas preenchidas dinamicamente -->
+        </div>
+        <div id="modalSizeError" class="size-error-msg" role="alert">Escolha um tamanho</div>
+      </div>
+
+      <div class="form-group">
+        <label class="section-label">Quantidade:</label>
+        <div style="display: inline-flex; align-items: center; gap: 12px;">
+          <button type="button" class="qty-btn" id="btnModalQtyDec" aria-label="Diminuir quantidade">-</button>
+          <span id="modalQtyVal" style="font-weight: 700; min-width: 24px; text-align: center;">1</span>
+          <button type="button" class="qty-btn" id="btnModalQtyInc" aria-label="Aumentar quantidade">+</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <button id="btnConfirmAddToCart" class="btn-primary" type="button">
+          Adicionar à Sacola
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       Lightbox em Tela Cheia (Zoom da Imagem)
+       ========================================================================== -->
+  <div id="lightboxOverlay" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Visualizador de Imagem">
+    <button id="btnCloseLightbox" class="lightbox-close" aria-label="Fechar">&times;</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Detalhe do Produto" referrerpolicy="no-referrer">
+    </div>
+    <div class="lightbox-tip">Clique ou toque na imagem para aplicar zoom</div>
+  </div>
+
+  <!-- ==========================================================================
+       Sacola Lateral (Cart Drawer)
+       ========================================================================== -->
+  <div id="cartOverlay" class="cart-drawer-overlay">
+    <aside class="cart-drawer" aria-label="Sua Sacola de Compras">
+      <div class="drawer-header">
+        <h3 class="drawer-title">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          Sua Sacola
+        </h3>
+        <button id="btnCloseCart" class="btn-close" aria-label="Fechar Sacola">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div id="cartItemsList" class="cart-items-list">
+          <!-- Itens renderizados via JS -->
+        </div>
+
+        <div id="cartEmptyState" style="text-align: center; padding: 44px 12px; color: var(--text-muted); display: none;">
+          <p style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--text-wine); margin-bottom: 6px;">Sua sacola está vazia</p>
+          <p style="font-size: 0.88rem;">Explore o catálogo e adicione suas peças favoritas.</p>
+        </div>
+
+        <div id="cartCheckoutDetails">
+          <div class="checkout-section">
+            <label class="section-label">Forma de Recebimento</label>
+            <div class="delivery-options">
+              <button type="button" id="btnDeliveryLocal" class="delivery-btn active">Entrega Local</button>
+              <button type="button" id="btnDeliveryPickup" class="delivery-btn">Retirada no Local</button>
+            </div>
+
+            <div id="deliveryAddressGroup">
+              <div class="form-group">
+                <label class="section-label" for="selectCity">Cidade / Região:</label>
+                <select id="selectCity" class="form-control">
+                  <option value="">Selecione sua localidade...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="section-label" for="inputAddress">Endereço de Entrega:</label>
+                <input type="text" id="inputAddress" class="form-control" placeholder="Rua, número, complemento e bairro">
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-section">
+            <label class="section-label" for="inputCoupon">Cupom de Desconto</label>
+            <div class="coupon-group">
+              <input type="text" id="inputCoupon" class="form-control" placeholder="Ex: BEMVINDA" style="text-transform: uppercase;">
+              <button type="button" id="btnApplyCoupon" class="coupon-btn">Aplicar</button>
+            </div>
+            <div id="couponFeedback" class="coupon-message"></div>
+          </div>
+
+          <div class="checkout-section">
+            <div class="form-group">
+              <label class="section-label" for="inputClientName">Nome para Atendimento (Pode ser apelido):</label>
+              <input type="text" id="inputClientName" class="form-control" placeholder="Como prefere ser chamada(o)">
+            </div>
+            <div class="form-group">
+              <label class="section-label" for="inputNotes">Observações adicionais (opcional):</label>
+              <input type="text" id="inputNotes" class="form-control" placeholder="Ponto de referência, horário preferido...">
+            </div>
+          </div>
+
+          <div class="discreet-notice">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span><strong>Embalagem sigilosa:</strong> Pacote 100% neutro e lacrado, sem identificação externa do conteúdo.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer" id="cartFooter">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">R$ 0,00</span>
+        </div>
+        <div class="summary-row discount-row" id="rowDiscount" style="display: none;">
+          <span>Desconto</span>
+          <span id="summaryDiscount">- R$ 0,00</span>
+        </div>
+        <div class="summary-row">
+          <span>Frete</span>
+          <span id="summaryShipping">R$ 0,00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total Estimado</span>
+          <span class="val" id="summaryTotal">R$ 0,00</span>
+        </div>
+
+        <button id="btnWhatsappCheckout" class="btn-whatsapp-checkout" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12 20.08c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.134 8.134 0 0 1-1.25-4.31c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.41 3.61 2.41 5.8 0 4.52-3.68 8.17-8.17 8.17zm4.49-6.13c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.12-.22-.19-.47-.32z"/>
+          </svg>
+          Enviar Pedido pelo WhatsApp
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==========================================================================
+       Rodapé (#1A1A1A Grafite)
+       ========================================================================== -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-logo-wrap">
+        <img
+          src="assets/logo.png"
+          alt="da Mary - Sex shop e lingerie"
+          class="footer-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        >
+        <div style="display: none;">
+          <div class="footer-brand">da Mary</div>
+          <div class="footer-sub">Sex shop e lingerie</div>
+        </div>
+      </div>
+
+      <p class="footer-privacy-text">
+        Sensualidade delicada, atendimento acolhedor e embalagem 100% sigilosa em todas as entregas.
+      </p>
+
+      <div class="footer-contact-wrapper">
+        <a
+          href="https://wa.me/5542988047905?text=Ol%C3%A1%2C%20Mary!%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida%20sobre%20os%20produtos."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-pill-link js-wa-direct"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12 20.08c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.134 8.134 0 0 1-1.25-4.31c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.41 3.61 2.41 5.8 0 4.52-3.68 8.17-8.17 8.17zm4.49-6.13c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.12-.22-.19-.47-.32z"/>
+          </svg>
+          (42) 98804-7905
+        </a>
+
+        <a
+          href="https://www.instagram.com/maristelarozetti/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-pill-link"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          @maristelarozetti
+        </a>
+
+        <a
+          href="https://maps.app.goo.gl/UGQbq3ZsxvAst3xs8"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-pill-link"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          Como chegar
+        </a>
+      </div>
+
+      <div class="footer-address-line">
+        Rádio Pioneira, Travessa Parque das Crianças, próximo a Lindouro, Pinhão - PR &bull; CEP 85170-070
+      </div>
+
+      <div class="footer-copyright">
+        &copy; <span id="currentYear"></span> da Mary — Sex shop e lingerie. Todos os direitos reservados. Venda proibida para menores de 18 anos.
+      </div>
+
+      <a href="admin.html" class="footer-admin-link">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Área Administrativa
+      </a>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       Lógica da Aplicação (Vanilla JS Puro)
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_WHATSAPP = '5542988047905';
+
+      // --- ESTADO DA APLICAÇÃO ---
+      const APP_STATE = {
+        products: [],
+        cities: [],
+        coupons: [],
+        settings: {},
+        selectedCategory: 'all',
+        searchQuery: '',
+        isDiscrete: false,
+        cart: [],
+        appliedCoupon: null,
+        deliveryType: 'local', // 'local' ou 'pickup'
+        selectedCityId: '',
+        selectedSizesByProduct: {},
+        activeModalProduct: null,
+        modalSelectedSize: null,
+        modalQty: 1
+      };
+
+      // Chaves de Armazenamento Local
+      const LOCAL_KEYS = {
+        AGE_VERIFIED: 'damary_age_verified',
+        DISCRETE_MODE: 'damary_discrete_mode',
+        SAVED_CART: 'damary_cart_v1'
+      };
+
+      let revealObserver = null;
+
+      function prefersReducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      // Formatação em Moeda Brasileira (R$)
+      function formatBRL(amountInReais) {
+        return new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency: 'BRL'
+        }).format(amountInReais);
+      }
+
+      // Normalização de texto sem acentos para busca
+      function normalizeText(text) {
+        if (!text) return '';
+        return String(text)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+      }
+
+      function getActivePhone() {
+        return (APP_STATE.settings && APP_STATE.settings.whatsapp)
+          ? APP_STATE.settings.whatsapp
+          : DEFAULT_WHATSAPP;
+      }
+
+      // SVG Placeholder delicado em tons blush/rosa antigo
+      const PLACEHOLDER_SVG = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22100%25%22 height=%22100%25%22%3E%3Cdefs%3E%3ClinearGradient id=%22bg%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23FBF3F4%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23F4D9E0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22url(%23bg)%22/%3E%3Crect x=%2222%22 y=%2222%22 width=%22356%22 height=%22356%22 rx=%2216%22 fill=%22none%22 stroke=%22%23D4A59A%22 stroke-opacity=%220.45%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M200 128 C200 128 228 164 228 186 C228 202 215.5 214 200 214 C184.5 214 172 202 172 186 C172 164 200 128 200 128 Z%22 fill=%22%23C45A7C%22 fill-opacity=%220.22%22 stroke=%22%23C45A7C%22 stroke-width=%222%22/%3E%3Ctext x=%22200%22 y=%22266%22 text-anchor=%22middle%22 fill=%22%233B1F2B%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 font-size=%2226%22%3Eda Mary%3C/text%3E%3Ctext x=%22200%22 y=%22292%22 text-anchor=%22middle%22 fill=%22%2392717E%22 font-family=%22sans-serif%22 font-size=%2211%22 letter-spacing=%223%22%3EFOTO ILUSTRATIVA%3C/text%3E%3C/svg%3E";
+
+      window.handleImgError = function (img) {
+        if (img) {
+          img.onerror = null;
+          img.src = PLACEHOLDER_SVG;
+        }
+      };
+
+      // --- INICIALIZAÇÃO ---
+      document.addEventListener('DOMContentLoaded', () => {
+        initHeroImageAndParallax();
+        initScrollReveal();
+        initAgeGateAndIntro();
+        initDiscreteMode();
+        loadLocalCart();
+        bindEvents();
+
+        refreshDataFromStore();
+
+        if (window.DB && window.DB.onDataChange) {
+          window.DB.onDataChange(() => {
+            refreshDataFromStore();
+          });
+        }
+
+        if (window.DB && window.DB.fetchRemoteOnce) {
+          window.DB.fetchRemoteOnce().then(() => {
+            refreshDataFromStore();
+          }).catch(() => {});
+        }
+
+        const elYear = document.getElementById('currentYear');
+        if (elYear) elYear.textContent = new Date().getFullYear();
+      });
+
+      // --- HERO IMAGE (FALLBACK BLUSH) & PARALLAX LEVE ---
+      function initHeroImageAndParallax() {
+        const heroSection = document.getElementById('heroSection');
+        const heroImg = document.getElementById('heroBgImg');
+        const parallaxBg = document.getElementById('heroParallaxBg');
+
+        if (heroImg && heroSection) {
+          const markLoaded = () => {
+            if (heroImg.naturalWidth > 0) {
+              heroSection.classList.add('has-hero-image');
+            }
+          };
+          heroImg.addEventListener('load', markLoaded);
+          heroImg.addEventListener('error', () => {
+            heroImg.style.display = 'none';
+            heroSection.classList.remove('has-hero-image');
+          });
+          if (heroImg.complete && heroImg.naturalWidth > 0) {
+            markLoaded();
+          }
+        }
+
+        if (parallaxBg && heroSection && !prefersReducedMotion()) {
+          let ticking = false;
+          const updateParallax = () => {
+            const rect = heroSection.getBoundingClientRect();
+            if (rect.bottom > 0 && rect.top < window.innerHeight) {
+              const offset = Math.max(-40, Math.min(60, -rect.top * 0.16));
+              parallaxBg.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
+            }
+            ticking = false;
+          };
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              window.requestAnimationFrame(updateParallax);
+              ticking = true;
+            }
+          }, { passive: true });
+        }
+      }
+
+      // --- SCROLL REVEAL (IntersectionObserver) ---
+      function initScrollReveal() {
+        const elements = document.querySelectorAll('.reveal');
+        if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+          elements.forEach(el => el.classList.add('is-visible'));
+          return;
+        }
+
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.1,
+          rootMargin: '0px 0px -30px 0px'
+        });
+
+        elements.forEach(el => revealObserver.observe(el));
+      }
+
+      function observeNewRevealElements(container) {
+        if (!container) return;
+        const nodes = container.querySelectorAll('.reveal');
+        if (prefersReducedMotion() || !revealObserver) {
+          nodes.forEach(el => el.classList.add('is-visible'));
+          return;
+        }
+        nodes.forEach(el => revealObserver.observe(el));
+      }
+
+      // --- INTRO SPLASH (LOGO + GOTA ROSA + ONDULAÇÃO) & AGE GATE 18+ ---
+      function playIntroSplash() {
+        const splash = document.getElementById('introSplash');
+        if (!splash || prefersReducedMotion()) {
+          if (splash) splash.classList.add('is-hidden');
+          return;
+        }
+
+        splash.classList.remove('is-hidden');
+        void splash.offsetWidth;
+        splash.classList.add('is-playing');
+
+        setTimeout(() => {
+          splash.classList.add('is-hidden');
+          setTimeout(() => {
+            splash.classList.remove('is-playing');
+          }, 750);
+        }, 2350);
+      }
+
+      function initAgeGateAndIntro() {
+        const modal = document.getElementById('ageGateModal');
+        const isVerified = localStorage.getItem(LOCAL_KEYS.AGE_VERIFIED) === 'true';
+
+        if (!isVerified) {
+          modal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        } else {
+          playIntroSplash();
+        }
+
+        document.getElementById('btnAgeAccept').addEventListener('click', () => {
+          localStorage.setItem(LOCAL_KEYS.AGE_VERIFIED, 'true');
+          modal.classList.remove('open');
+          document.body.style.overflow = '';
+          playIntroSplash();
+        });
+
+        document.getElementById('btnAgeReject').addEventListener('click', () => {
+          window.location.href = 'https://www.google.com';
+        });
+      }
+
+      // --- MODO DISCRETO ---
+      function initDiscreteMode() {
+        const saved = localStorage.getItem(LOCAL_KEYS.DISCRETE_MODE) === 'true';
+        setDiscreteMode(saved);
+
+        document.getElementById('btnToggleDiscrete').addEventListener('click', () => {
+          setDiscreteMode(!APP_STATE.isDiscrete);
+        });
+      }
+
+      function setDiscreteMode(enable) {
+        APP_STATE.isDiscrete = enable;
+        localStorage.setItem(LOCAL_KEYS.DISCRETE_MODE, enable ? 'true' : 'false');
+
+        const btn = document.getElementById('btnToggleDiscrete');
+        const label = document.getElementById('discreteLabel');
+
+        if (enable) {
+          document.body.classList.add('discrete-mode');
+          document.title = 'Catálogo de Moda & Bem-estar';
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.add('is-active');
+          if (label) label.textContent = 'Normal';
+        } else {
+          document.body.classList.remove('discrete-mode');
+          document.title = 'da Mary | Sex shop e lingerie';
+          btn.setAttribute('aria-pressed', 'false');
+          btn.classList.remove('is-active');
+          if (label) label.textContent = 'Discreto';
+        }
+      }
+
+      // --- ATUALIZAÇÃO DE DADOS DA LOJA ---
+      function refreshDataFromStore() {
+        if (!window.DB) return;
+        APP_STATE.products = window.DB.getProducts();
+        APP_STATE.cities = window.DB.getCities();
+        APP_STATE.coupons = window.DB.getCoupons();
+        APP_STATE.settings = window.DB.getSettings();
+
+        // Atualiza links diretos de WhatsApp caso alterado no painel admin
+        const activePhone = getActivePhone();
+        document.querySelectorAll('.js-wa-direct').forEach(link => {
+          const href = link.getAttribute('href') || '';
+          const queryIdx = href.indexOf('?');
+          const query = queryIdx >= 0 ? href.substring(queryIdx) : '';
+          link.setAttribute('href', `https://wa.me/${encodeURIComponent(activePhone)}${query}`);
+        });
+
+        // Reconciliação inteligente da sacola salva no LocalStorage
+        if (Array.isArray(APP_STATE.cart) && APP_STATE.cart.length > 0) {
+          APP_STATE.cart = APP_STATE.cart.filter(item => {
+            const liveProd = APP_STATE.products.find(p => p.id === item.id);
+            if (!liveProd || liveProd.foraDeEstoque) return false;
+            const currentPrice = (liveProd.precoPromocional > 0 && liveProd.precoPromocional < liveProd.precoOriginal)
+              ? liveProd.precoPromocional
+              : liveProd.precoOriginal;
+            item.preco = currentPrice;
+            item.precoInCents = Math.round(currentPrice * 100);
+            item.nome = liveProd.nome;
+            return true;
+          });
+          saveLocalCart();
+        }
+
+        populateCitySelect();
+        renderCatalog();
+        updateCartUI();
+      }
+
+      // --- EVENTOS DA INTERFACE ---
+      function selectCategory(cat, shouldScroll) {
+        APP_STATE.selectedCategory = cat;
+
+        document.querySelectorAll('.category-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cat === cat);
+        });
+
+        const titleEl = document.getElementById('currentSectionTitle');
+        if (titleEl) {
+          titleEl.textContent = cat === 'all' ? 'Todas as peças' : cat;
+        }
+
+        renderCatalog();
+
+        if (shouldScroll) {
+          const catalogEl = document.getElementById('catalogo');
+          if (catalogEl) {
+            catalogEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+          }
+        }
+      }
+
+      function openMobileMenu() {
+        const overlay = document.getElementById('mobileMenuOverlay');
+        if (overlay) {
+          overlay.classList.add('open');
+          overlay.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeMobileMenu() {
+        const overlay = document.getElementById('mobileMenuOverlay');
+        if (overlay) {
+          overlay.classList.remove('open');
+          overlay.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        }
+      }
+
+      function bindEvents() {
+        // Menu Mobile
+        const btnOpenMobile = document.getElementById('btnOpenMobileMenu');
+        const btnCloseMobile = document.getElementById('btnCloseMobileMenu');
+        const mobileOverlay = document.getElementById('mobileMenuOverlay');
+
+        if (btnOpenMobile) btnOpenMobile.addEventListener('click', openMobileMenu);
+        if (btnCloseMobile) btnCloseMobile.addEventListener('click', closeMobileMenu);
+        if (mobileOverlay) {
+          mobileOverlay.addEventListener('click', (e) => {
+            if (e.target === mobileOverlay) closeMobileMenu();
+          });
+        }
+
+        document.querySelectorAll('[data-menu-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeMobileMenu();
+            selectCategory(btn.dataset.menuCat, true);
+          });
+        });
+
+        document.querySelectorAll('.mobile-nav-anchor').forEach(link => {
+          link.addEventListener('click', () => closeMobileMenu());
+        });
+
+        // Busca instantânea
+        const searchInput = document.getElementById('catalogSearch');
+        searchInput.addEventListener('input', (e) => {
+          APP_STATE.searchQuery = e.target.value;
+          renderCatalog();
+        });
+
+        // Categorias
+        document.querySelectorAll('.category-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectCategory(btn.dataset.cat, false);
+          });
+        });
+
+        // Sacola Drawer
+        const btnOpenCart = document.getElementById('btnOpenCart');
+        const btnCloseCart = document.getElementById('btnCloseCart');
+        const cartOverlay = document.getElementById('cartOverlay');
+
+        btnOpenCart.addEventListener('click', () => openCartDrawer());
+        btnCloseCart.addEventListener('click', () => closeCartDrawer());
+        cartOverlay.addEventListener('click', (e) => {
+          if (e.target === cartOverlay) closeCartDrawer();
+        });
+
+        // Forma de Recebimento
+        document.getElementById('btnDeliveryLocal').addEventListener('click', () => setDeliveryType('local'));
+        document.getElementById('btnDeliveryPickup').addEventListener('click', () => setDeliveryType('pickup'));
+
+        // Seleção de Cidade
+        document.getElementById('selectCity').addEventListener('change', (e) => {
+          APP_STATE.selectedCityId = e.target.value;
+          updateCartUI();
+        });
+
+        // Cupom
+        document.getElementById('btnApplyCoupon').addEventListener('click', handleApplyCoupon);
+        document.getElementById('inputCoupon').addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') handleApplyCoupon();
+        });
+
+        // Modal de Variações
+        document.getElementById('btnCloseVariationModal').addEventListener('click', closeVariationModal);
+        document.getElementById('variationModal').addEventListener('click', (e) => {
+          if (e.target.id === 'variationModal') closeVariationModal();
+        });
+        document.getElementById('btnModalQtyDec').addEventListener('click', () => {
+          if (APP_STATE.modalQty > 1) {
+            APP_STATE.modalQty--;
+            document.getElementById('modalQtyVal').textContent = APP_STATE.modalQty;
+          }
+        });
+        document.getElementById('btnModalQtyInc').addEventListener('click', () => {
+          const prod = APP_STATE.activeModalProduct;
+          const maxLimit = (prod && prod.destacarEstoqueBaixo && prod.estoqueBaixoQtd > 0) ? prod.estoqueBaixoQtd : 99;
+          if (APP_STATE.modalQty < maxLimit) {
+            APP_STATE.modalQty++;
+            document.getElementById('modalQtyVal').textContent = APP_STATE.modalQty;
+          }
+        });
+        document.getElementById('btnConfirmAddToCart').addEventListener('click', confirmAddToCart);
+
+        // Lightbox
+        const lightbox = document.getElementById('lightboxOverlay');
+        const btnCloseLight = document.getElementById('btnCloseLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+
+        btnCloseLight.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+        lightboxImg.addEventListener('click', () => {
+          lightboxImg.classList.toggle('zoomed');
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeLightbox();
+            closeVariationModal();
+            closeCartDrawer();
+            closeMobileMenu();
+          }
+        });
+
+        // Botão WhatsApp Checkout
+        document.getElementById('btnWhatsappCheckout').addEventListener('click', handleWhatsappCheckout);
+      }
+
+      // --- RENDERIZAÇÃO DO CATÁLOGO ---
+      function renderCatalog() {
+        const grid = document.getElementById('productsGrid');
+        const countEl = document.getElementById('productsCount');
+
+        let filtered = APP_STATE.products.filter(p => {
+          const cat = APP_STATE.selectedCategory;
+          if (cat !== 'all') {
+            if (cat === 'Novidades') {
+              if (p.categoria !== 'Novidades' && !p.novidade) return false;
+            } else if (cat === 'Promoções') {
+              const hasPromo = p.precoPromocional > 0 && p.precoPromocional < p.precoOriginal;
+              if (p.categoria !== 'Promoções' && !hasPromo) return false;
+            } else if (p.categoria !== cat) {
+              return false;
+            }
+          }
+
+          if (APP_STATE.searchQuery.trim()) {
+            const q = normalizeText(APP_STATE.searchQuery);
+            const matchName = normalizeText(p.nome).includes(q);
+            const matchDesc = normalizeText(p.descricao).includes(q);
+            const matchSku = normalizeText(p.sku).includes(q);
+            const matchCat = normalizeText(p.categoria).includes(q);
+            if (!matchName && !matchDesc && !matchSku && !matchCat) return false;
+          }
+
+          return true;
+        });
+
+        // Ordenação: disponíveis primeiro, depois promoções e novidades
+        filtered.sort((a, b) => {
+          if (a.foraDeEstoque !== b.foraDeEstoque) {
+            return a.foraDeEstoque ? 1 : -1;
+          }
+          const hasPromoA = (a.precoPromocional > 0 && a.precoPromocional < a.precoOriginal) ? 1 : 0;
+          const hasPromoB = (b.precoPromocional > 0 && b.precoPromocional < b.precoOriginal) ? 1 : 0;
+          if (hasPromoA !== hasPromoB) return hasPromoB - hasPromoA;
+          return (b.novidade ? 1 : 0) - (a.novidade ? 1 : 0);
+        });
+
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'peça encontrada' : 'peças encontradas'}`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 56px 20px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); color: var(--text-muted);">
+              <p style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--text-wine); margin-bottom: 8px;">Nenhuma peça nesta categoria ainda</p>
+              <p style="margin-bottom: 18px; font-size: 0.92rem;">Em breve teremos novidades por aqui, ou fale com a Mary no WhatsApp para consultar o estoque da loja.</p>
+              <a href="https://wa.me/${encodeURIComponent(getActivePhone())}?text=${encodeURIComponent('Olá, Mary! Gostaria de consultar peças disponíveis na categoria ' + APP_STATE.selectedCategory + '.')}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width: auto; padding: 12px 26px;">
+                Consultar no WhatsApp
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((p, idx) => createProductCardHtml(p, idx)).join('');
+
+        filtered.forEach(p => {
+          initCardSlider(p.id);
+        });
+
+        observeNewRevealElements(grid);
+      }
+
+      function createProductCardHtml(product, idx) {
+        const hasPromo = product.precoPromocional > 0 && product.precoPromocional < product.precoOriginal;
+        const currentPrice = hasPromo ? product.precoPromocional : product.precoOriginal;
+
+        let discountPercent = 0;
+        if (hasPromo && product.precoOriginal > 0) {
+          discountPercent = Math.round(((product.precoOriginal - product.precoPromocional) / product.precoOriginal) * 100);
+        }
+
+        const images = Array.isArray(product.imagens) && product.imagens.length > 0
+          ? product.imagens
+          : [PLACEHOLDER_SVG];
+
+        let badgesHtml = '';
+        if (product.foraDeEstoque) {
+          badgesHtml += `<span class="badge badge-soldout">Esgotado</span>`;
+        } else {
+          if (hasPromo && discountPercent > 0) {
+            badgesHtml += `<span class="badge badge-discount">-${discountPercent}%</span>`;
+          }
+          if (product.novidade) {
+            badgesHtml += `<span class="badge badge-new">Novidade</span>`;
+          }
+          if (product.destacarEstoqueBaixo && product.estoqueBaixoQtd > 0) {
+            badgesHtml += `<span class="badge badge-stock">Últimas ${product.estoqueBaixoQtd} un.</span>`;
+          }
+        }
+
+        const slidesHtml = images.map((imgUrl, slideIdx) => `
+          <div class="card-slide">
+            <img
+              src="${window.damaryEscapeHtml(imgUrl)}"
+              alt="${window.damaryEscapeHtml(product.nome)} - da Mary"
+              class="product-image"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              onerror="window.handleImgError(this)"
+              data-product-id="${window.damaryEscapeHtml(product.id)}"
+              data-img-index="${slideIdx}"
+            >
+          </div>
+        `).join('');
+
+        const showSliderNav = images.length > 1;
+        const staggerDelay = Math.min(idx * 65, 320);
+        const productSizes = window.damaryGetProductSizes ? window.damaryGetProductSizes(product) : [];
+
+        // Mantém seleção anterior no card apenas se o tamanho ainda existir no produto
+        let selectedSize = APP_STATE.selectedSizesByProduct[product.id] || null;
+        if (selectedSize && !productSizes.includes(selectedSize)) {
+          delete APP_STATE.selectedSizesByProduct[product.id];
+          selectedSize = null;
+        }
+
+        const sizesHtml = productSizes.length > 0 ? `
+          <div class="card-sizes-box">
+            <span class="card-sizes-label">Tamanho:</span>
+            <div class="size-pills-group" id="size-group-${window.damaryEscapeHtml(product.id)}" role="group" aria-label="Tamanhos disponíveis para ${window.damaryEscapeHtml(product.nome)}">
+              ${productSizes.map(size => {
+                const isSelected = selectedSize === size;
+                return `
+                  <button
+                    type="button"
+                    class="size-pill ${isSelected ? 'active' : ''}"
+                    data-prod-id="${window.damaryEscapeHtml(product.id)}"
+                    data-size="${window.damaryEscapeHtml(size)}"
+                    aria-pressed="${isSelected ? 'true' : 'false'}"
+                    onclick="window.selectCardSize(this)"
+                    ${product.foraDeEstoque ? 'disabled' : ''}
+                  >${window.damaryEscapeHtml(size)}</button>
+                `;
+              }).join('')}
+            </div>
+            <div class="size-error-msg" id="size-error-${window.damaryEscapeHtml(product.id)}" role="alert">Escolha um tamanho</div>
+          </div>
+        ` : '';
+
+        return `
+          <article class="product-card reveal" id="card-${window.damaryEscapeHtml(product.id)}" style="transition-delay: ${staggerDelay}ms;">
+            <div class="card-badges">${badgesHtml}</div>
+
+            <div class="card-slider-wrapper" id="slider-${window.damaryEscapeHtml(product.id)}">
+              <div class="card-slider-track" id="track-${window.damaryEscapeHtml(product.id)}">
+                ${slidesHtml}
+              </div>
+
+              ${showSliderNav ? `
+                <button type="button" class="slider-btn prev" data-prod="${window.damaryEscapeHtml(product.id)}" aria-label="Imagem anterior">&lsaquo;</button>
+                <button type="button" class="slider-btn next" data-prod="${window.damaryEscapeHtml(product.id)}" aria-label="Próxima imagem">&rsaquo;</button>
+                <div class="slider-dots" id="dots-${window.damaryEscapeHtml(product.id)}">
+                  ${images.map((_, i) => `<span class="slider-dot ${i === 0 ? 'active' : ''}"></span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="card-content">
+              <span class="card-category">${window.damaryEscapeHtml(product.categoria)}</span>
+              <h4 class="card-title">${window.damaryEscapeHtml(product.nome)}</h4>
+              <p class="card-desc">${window.damaryEscapeHtml(product.descricao)}</p>
+
+              <div class="card-prices">
+                <span class="price-current">${formatBRL(currentPrice)}</span>
+                ${hasPromo ? `<span class="price-old">${formatBRL(product.precoOriginal)}</span>` : ''}
+              </div>
+
+              ${sizesHtml}
+
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="btn-primary"
+                  onclick="window.orderProductWhatsApp('${window.damaryEscapeHtml(product.id)}')"
+                  ${product.foraDeEstoque ? 'disabled' : ''}
+                >
+                  ${product.foraDeEstoque ? 'Indisponível' : 'Pedir no WhatsApp'}
+                </button>
+                <button
+                  type="button"
+                  class="btn-bag"
+                  onclick="window.handleProductAction('${window.damaryEscapeHtml(product.id)}')"
+                  ${product.foraDeEstoque ? 'disabled' : ''}
+                >
+                  ${product.foraDeEstoque ? 'Esgotado' : 'Adicionar à sacola'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // Seleção de tamanho em pílulas diretamente no card
+      window.selectCardSize = function (btnEl) {
+        if (!btnEl) return;
+        const productId = btnEl.dataset.prodId;
+        const sizeVal = btnEl.dataset.size;
+        if (!productId || !sizeVal) return;
+
+        APP_STATE.selectedSizesByProduct[productId] = sizeVal;
+
+        const group = document.getElementById(`size-group-${productId}`);
+        if (group) {
+          group.classList.remove('needs-selection');
+          group.querySelectorAll('.size-pill').forEach(pill => {
+            const active = pill.dataset.size === sizeVal;
+            pill.classList.toggle('active', active);
+            pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        const errEl = document.getElementById(`size-error-${productId}`);
+        if (errEl) {
+          errEl.classList.remove('visible');
+        }
+      };
+
+      // Pedido rápido de 1 peça direto no WhatsApp
+      window.orderProductWhatsApp = function (productId) {
+        const product = APP_STATE.products.find(p => p.id === productId);
+        if (!product || product.foraDeEstoque) return;
+
+        const hasPromo = product.precoPromocional > 0 && product.precoPromocional < product.precoOriginal;
+        const currentPrice = hasPromo ? product.precoPromocional : product.precoOriginal;
+        const selectedSize = APP_STATE.selectedSizesByProduct[productId] || null;
+        const sizePart = selectedSize ? ` - Tamanho ${selectedSize}` : '';
+        const skuPart = product.sku ? ` (Cód.: ${product.sku})` : '';
+        const text = `Olá, Mary! Tenho interesse na peça *${product.nome}*${sizePart}${skuPart} — ${formatBRL(currentPrice)}. Poderia me passar mais detalhes?`;
+        const phone = getActivePhone();
+        const url = `https://wa.me/${encodeURIComponent(phone)}?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      };
+
+      // Slider do Card + Lightbox
+      function initCardSlider(productId) {
+        const track = document.getElementById(`track-${productId}`);
+        const dots = document.querySelectorAll(`#dots-${productId} .slider-dot`);
+        const sliderWrapper = document.getElementById(`slider-${productId}`);
+        if (!track || !sliderWrapper) return;
+
+        // Clique na imagem abre Lightbox (mesmo quando há apenas 1 foto)
+        track.querySelectorAll('.product-image').forEach(img => {
+          img.addEventListener('click', () => {
+            openLightbox(img.src);
+          });
+        });
+
+        let currentIndex = 0;
+        const total = track.children.length;
+        if (total <= 1) return;
+
+        function updateSlider() {
+          track.style.transform = `translateX(-${currentIndex * 100}%)`;
+          dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentIndex);
+          });
+        }
+
+        const btnPrev = sliderWrapper.querySelector('.slider-btn.prev');
+        const btnNext = sliderWrapper.querySelector('.slider-btn.next');
+
+        if (btnPrev) {
+          btnPrev.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentIndex = (currentIndex - 1 + total) % total;
+            updateSlider();
+          });
+        }
+
+        if (btnNext) {
+          btnNext.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentIndex = (currentIndex + 1) % total;
+            updateSlider();
+          });
+        }
+
+        let startX = 0;
+        let isTouching = false;
+
+        track.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX;
+          isTouching = true;
+        }, { passive: true });
+
+        track.addEventListener('touchend', (e) => {
+          if (!isTouching) return;
+          const diff = startX - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 40) {
+            currentIndex = diff > 0 ? (currentIndex + 1) % total : (currentIndex - 1 + total) % total;
+            updateSlider();
+          }
+          isTouching = false;
+        }, { passive: true });
+      }
+
+      // --- LIGHTBOX (ZOOM) ---
+      function openLightbox(src) {
+        const overlay = document.getElementById('lightboxOverlay');
+        const img = document.getElementById('lightboxImg');
+        img.src = src;
+        img.classList.remove('zoomed');
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        const overlay = document.getElementById('lightboxOverlay');
+        const img = document.getElementById('lightboxImg');
+        overlay.classList.remove('open');
+        img.classList.remove('zoomed');
+        document.body.style.overflow = '';
+      }
+
+      // --- ADIÇÃO À SACOLA & MODAL DE TAMANHOS ---
+      window.handleProductAction = function (productId) {
+        const product = APP_STATE.products.find(p => p.id === productId);
+        if (!product || product.foraDeEstoque) return;
+
+        const productSizes = window.damaryGetProductSizes ? window.damaryGetProductSizes(product) : [];
+
+        if (productSizes.length > 0) {
+          const chosenSize = APP_STATE.selectedSizesByProduct[productId] || null;
+          if (!chosenSize) {
+            const group = document.getElementById(`size-group-${productId}`);
+            const errEl = document.getElementById(`size-error-${productId}`);
+            if (group) {
+              group.classList.remove('needs-selection');
+              void group.offsetWidth;
+              group.classList.add('needs-selection');
+            }
+            if (errEl) {
+              errEl.textContent = 'Escolha um tamanho';
+              errEl.classList.add('visible');
+            }
+            return;
+          }
+
+          addToCart(product, chosenSize, 1);
+          showAddedToCartFeedback(product.nome, 1, chosenSize);
+        } else {
+          addToCart(product, null, 1);
+          showAddedToCartFeedback(product.nome, 1, null);
+        }
+      };
+
+      function openVariationModal(product) {
+        const productSizes = window.damaryGetProductSizes ? window.damaryGetProductSizes(product) : [];
+        APP_STATE.activeModalProduct = product;
+        APP_STATE.modalSelectedSize = APP_STATE.selectedSizesByProduct[product.id] || null;
+        APP_STATE.modalQty = 1;
+        document.getElementById('modalQtyVal').textContent = '1';
+
+        const modal = document.getElementById('variationModal');
+        const title = document.getElementById('modalProductTitle');
+        const price = document.getElementById('modalProductPrice');
+        const pillsBox = document.getElementById('modalSizePills');
+        const errEl = document.getElementById('modalSizeError');
+
+        title.textContent = product.nome;
+        const currentPrice = (product.precoPromocional > 0 && product.precoPromocional < product.precoOriginal)
+          ? product.precoPromocional
+          : product.precoOriginal;
+        price.textContent = formatBRL(currentPrice);
+
+        if (errEl) errEl.classList.remove('visible');
+        if (pillsBox) {
+          pillsBox.classList.remove('needs-selection');
+          pillsBox.innerHTML = productSizes.map(size => {
+            const active = APP_STATE.modalSelectedSize === size;
+            return `
+              <button
+                type="button"
+                class="size-pill ${active ? 'active' : ''}"
+                data-size="${window.damaryEscapeHtml(size)}"
+                aria-pressed="${active ? 'true' : 'false'}"
+                onclick="window.selectModalSize(this)"
+              >${window.damaryEscapeHtml(size)}</button>
+            `;
+          }).join('');
+        }
+
+        modal.classList.add('open');
+      }
+
+      window.selectModalSize = function (btnEl) {
+        if (!btnEl) return;
+        const sizeVal = btnEl.dataset.size;
+        APP_STATE.modalSelectedSize = sizeVal;
+        const pillsBox = document.getElementById('modalSizePills');
+        const errEl = document.getElementById('modalSizeError');
+        if (pillsBox) {
+          pillsBox.classList.remove('needs-selection');
+          pillsBox.querySelectorAll('.size-pill').forEach(p => {
+            const active = p.dataset.size === sizeVal;
+            p.classList.toggle('active', active);
+            p.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+        if (errEl) errEl.classList.remove('visible');
+      };
+
+      function closeVariationModal() {
+        const modal = document.getElementById('variationModal');
+        modal.classList.remove('open');
+        APP_STATE.activeModalProduct = null;
+        APP_STATE.modalSelectedSize = null;
+      }
+
+      function confirmAddToCart() {
+        if (!APP_STATE.activeModalProduct) return;
+        const product = APP_STATE.activeModalProduct;
+        const productSizes = window.damaryGetProductSizes ? window.damaryGetProductSizes(product) : [];
+
+        if (productSizes.length > 0 && !APP_STATE.modalSelectedSize) {
+          const pillsBox = document.getElementById('modalSizePills');
+          const errEl = document.getElementById('modalSizeError');
+          if (pillsBox) {
+            pillsBox.classList.remove('needs-selection');
+            void pillsBox.offsetWidth;
+            pillsBox.classList.add('needs-selection');
+          }
+          if (errEl) errEl.classList.add('visible');
+          return;
+        }
+
+        const selectedSize = APP_STATE.modalSelectedSize || null;
+        const qty = APP_STATE.modalQty;
+
+        addToCart(product, selectedSize, qty);
+        closeVariationModal();
+        showAddedToCartFeedback(product.nome, qty, selectedSize);
+      }
+
+      function showAddedToCartFeedback(productName, qty, size) {
+        const badge = document.getElementById('cartCountBadge');
+        const btnOpenCart = document.getElementById('btnOpenCart');
+
+        if (badge) {
+          badge.classList.remove('badge-bump');
+          void badge.offsetWidth;
+          badge.classList.add('badge-bump');
+        }
+        if (btnOpenCart) {
+          btnOpenCart.classList.remove('btn-cart-glow');
+          void btnOpenCart.offsetWidth;
+          btnOpenCart.classList.add('btn-cart-glow');
+        }
+
+        let toast = document.getElementById('cartFeedbackToast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'cartFeedbackToast';
+          toast.className = 'cart-toast';
+          document.body.appendChild(toast);
+        }
+
+        const displayName = productName && productName.length > 26 ? productName.substring(0, 26) + '...' : (productName || 'Peça');
+        const qtyPrefix = qty > 1 ? `${qty}x ` : '';
+        const sizeSuffix = size ? ` (Tam. ${size})` : '';
+
+        toast.innerHTML = `
+          <div class="cart-toast-content">
+            <span class="cart-toast-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </span>
+            <div class="cart-toast-text">
+              <strong>${qtyPrefix}${window.damaryEscapeHtml(displayName)}${window.damaryEscapeHtml(sizeSuffix)}</strong>
+              <span>adicionada à sua sacola</span>
+            </div>
+            <button type="button" class="cart-toast-btn" id="btnToastViewCart">Ver Sacola</button>
+          </div>
+        `;
+
+        const btnView = toast.querySelector('#btnToastViewCart');
+        if (btnView) {
+          btnView.addEventListener('click', () => {
+            toast.classList.remove('show');
+            openCartDrawer();
+          });
+        }
+
+        toast.classList.add('show');
+
+        if (window._cartToastTimer) {
+          clearTimeout(window._cartToastTimer);
+        }
+        window._cartToastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3600);
+      }
+
+      // --- SACOLA (CART) & PERSISTÊNCIA ---
+      function loadLocalCart() {
+        const saved = localStorage.getItem(LOCAL_KEYS.SAVED_CART);
+        if (saved) {
+          try {
+            APP_STATE.cart = JSON.parse(saved) || [];
+          } catch (e) {
+            APP_STATE.cart = [];
+          }
+        }
+      }
+
+      function saveLocalCart() {
+        localStorage.setItem(LOCAL_KEYS.SAVED_CART, JSON.stringify(APP_STATE.cart));
+        updateCartBadge();
+      }
+
+      function addToCart(product, size, qty) {
+        const currentPrice = (product.precoPromocional > 0 && product.precoPromocional < product.precoOriginal)
+          ? product.precoPromocional
+          : product.precoOriginal;
+
+        const img = (Array.isArray(product.imagens) && product.imagens.length > 0)
+          ? product.imagens[0]
+          : PLACEHOLDER_SVG;
+
+        const normalizedSize = size ? String(size).trim() : null;
+
+        // Mesmo produto em tamanhos diferentes vira item separado na sacola
+        const existingIndex = APP_STATE.cart.findIndex(item => {
+          const itemSize = item.size || item.variation || null;
+          return item.id === product.id && itemSize === normalizedSize;
+        });
+
+        if (existingIndex >= 0) {
+          APP_STATE.cart[existingIndex].qty += qty;
+        } else {
+          APP_STATE.cart.push({
+            id: product.id,
+            nome: product.nome,
+            preco: currentPrice,
+            precoInCents: Math.round(currentPrice * 100),
+            size: normalizedSize,
+            variation: normalizedSize,
+            image: img,
+            qty: qty
+          });
+        }
+
+        saveLocalCart();
+        updateCartUI();
+      }
+
+      window.changeCartQty = function (index, delta) {
+        if (!APP_STATE.cart[index]) return;
+        APP_STATE.cart[index].qty += delta;
+        if (APP_STATE.cart[index].qty <= 0) {
+          APP_STATE.cart.splice(index, 1);
+        }
+        saveLocalCart();
+        updateCartUI();
+      };
+
+      window.removeFromCart = function (index) {
+        APP_STATE.cart.splice(index, 1);
+        saveLocalCart();
+        updateCartUI();
+      };
+
+      function openCartDrawer() {
+        document.getElementById('cartOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      window.openCartDrawer = openCartDrawer;
+
+      function closeCartDrawer() {
+        document.getElementById('cartOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function updateCartBadge() {
+        const badge = document.getElementById('cartCountBadge');
+        const totalItems = APP_STATE.cart.reduce((sum, item) => sum + item.qty, 0);
+        badge.textContent = totalItems;
+      }
+
+      function populateCitySelect() {
+        const select = document.getElementById('selectCity');
+        const currentVal = select.value;
+        select.innerHTML = '<option value="">Selecione sua localidade...</option>' +
+          APP_STATE.cities.map(c => `
+            <option value="${window.damaryEscapeHtml(c.id)}" ${c.id === currentVal ? 'selected' : ''}>
+              ${window.damaryEscapeHtml(c.nome)} (${formatBRL(c.taxa)})
+            </option>
+          `).join('');
+      }
+
+      function setDeliveryType(type) {
+        APP_STATE.deliveryType = type;
+        const btnLocal = document.getElementById('btnDeliveryLocal');
+        const btnPickup = document.getElementById('btnDeliveryPickup');
+        const addressGroup = document.getElementById('deliveryAddressGroup');
+
+        if (type === 'local') {
+          btnLocal.classList.add('active');
+          btnPickup.classList.remove('active');
+          addressGroup.style.display = 'block';
+        } else {
+          btnLocal.classList.remove('active');
+          btnPickup.classList.add('active');
+          addressGroup.style.display = 'none';
+        }
+
+        updateCartUI();
+      }
+
+      function handleApplyCoupon() {
+        const input = document.getElementById('inputCoupon');
+        const code = input.value.trim();
+        const feedback = document.getElementById('couponFeedback');
+
+        if (!code) {
+          feedback.textContent = 'Digite o código do cupom.';
+          feedback.className = 'coupon-message error';
+          return;
+        }
+
+        const subtotalInCents = APP_STATE.cart.reduce((sum, item) => sum + (item.precoInCents * item.qty), 0);
+        const res = window.DB.validateCoupon(code, subtotalInCents);
+
+        if (res.valid) {
+          APP_STATE.appliedCoupon = res.coupon;
+          feedback.textContent = res.message;
+          feedback.className = 'coupon-message success';
+        } else {
+          APP_STATE.appliedCoupon = null;
+          feedback.textContent = res.message;
+          feedback.className = 'coupon-message error';
+        }
+
+        updateCartUI();
+      }
+
+      function updateCartUI() {
+        updateCartBadge();
+        const itemsList = document.getElementById('cartItemsList');
+        const emptyState = document.getElementById('cartEmptyState');
+        const checkoutDetails = document.getElementById('cartCheckoutDetails');
+        const footer = document.getElementById('cartFooter');
+
+        if (APP_STATE.cart.length === 0) {
+          itemsList.innerHTML = '';
+          emptyState.style.display = 'block';
+          checkoutDetails.style.display = 'none';
+          footer.style.display = 'none';
+          return;
+        }
+
+        emptyState.style.display = 'none';
+        checkoutDetails.style.display = 'block';
+        footer.style.display = 'block';
+
+        itemsList.innerHTML = APP_STATE.cart.map((item, idx) => {
+          const itemSize = item.size || item.variation || null;
+          return `
+            <div class="cart-item">
+              <img
+                src="${window.damaryEscapeHtml(item.image)}"
+                alt="${window.damaryEscapeHtml(item.nome)}"
+                class="cart-item-thumb"
+                onerror="window.handleImgError(this)"
+              >
+              <div class="cart-item-info">
+                <h5 class="cart-item-title">
+                  ${window.damaryEscapeHtml(item.nome)}${itemSize ? ` <span class="cart-item-size-badge">Tam. ${window.damaryEscapeHtml(itemSize)}</span>` : ''}
+                </h5>
+                <div class="cart-item-price">${formatBRL(item.preco)}</div>
+                <div class="cart-item-qty">
+                  <button type="button" class="qty-btn" onclick="window.changeCartQty(${idx}, -1)" aria-label="Diminuir">-</button>
+                  <span class="qty-val">${item.qty}</span>
+                  <button type="button" class="qty-btn" onclick="window.changeCartQty(${idx}, 1)" aria-label="Aumentar">+</button>
+                </div>
+              </div>
+              <button type="button" class="cart-item-remove" onclick="window.removeFromCart(${idx})" aria-label="Remover item">
+                &times;
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        // Cálculos em centavos
+        const subtotalInCents = APP_STATE.cart.reduce((sum, item) => sum + (item.precoInCents * item.qty), 0);
+
+        let discountInCents = 0;
+        if (APP_STATE.appliedCoupon) {
+          if (APP_STATE.appliedCoupon.tipo === 'percentual') {
+            const pct = Math.min(100, Math.max(0, APP_STATE.appliedCoupon.valor));
+            discountInCents = Math.round((subtotalInCents * pct) / 100);
+          } else {
+            discountInCents = Math.min(subtotalInCents, Math.round(APP_STATE.appliedCoupon.valor * 100));
+          }
+        }
+
+        let shippingInCents = 0;
+        if (APP_STATE.deliveryType === 'local' && APP_STATE.selectedCityId) {
+          const city = APP_STATE.cities.find(c => c.id === APP_STATE.selectedCityId);
+          if (city) {
+            shippingInCents = Math.round(city.taxa * 100);
+          }
+        }
+
+        const totalInCents = Math.max(0, subtotalInCents - discountInCents + shippingInCents);
+
+        document.getElementById('summarySubtotal').textContent = formatBRL(subtotalInCents / 100);
+
+        const rowDiscount = document.getElementById('rowDiscount');
+        if (discountInCents > 0) {
+          rowDiscount.style.display = 'flex';
+          document.getElementById('summaryDiscount').textContent = `- ${formatBRL(discountInCents / 100)}`;
+        } else {
+          rowDiscount.style.display = 'none';
+        }
+
+        document.getElementById('summaryShipping').textContent = (APP_STATE.deliveryType === 'pickup')
+          ? 'Grátis (Retirada)'
+          : (shippingInCents > 0 ? formatBRL(shippingInCents / 100) : 'A selecionar');
+
+        document.getElementById('summaryTotal').textContent = formatBRL(totalInCents / 100);
+      }
+
+      // --- CHECKOUT WHATSAPP (wa.me/5542988047905) ---
+      function handleWhatsappCheckout() {
+        if (APP_STATE.cart.length === 0) {
+          alert('Sua sacola está vazia.');
+          return;
+        }
+
+        const clientName = document.getElementById('inputClientName').value.trim() || 'Cliente';
+        const notes = document.getElementById('inputNotes').value.trim();
+        let deliveryInfoText = '';
+
+        if (APP_STATE.deliveryType === 'local') {
+          if (!APP_STATE.selectedCityId) {
+            alert('Por favor, selecione sua cidade/região para a entrega.');
+            document.getElementById('selectCity').focus();
+            return;
+          }
+          const address = document.getElementById('inputAddress').value.trim();
+          if (!address) {
+            alert('Por favor, informe seu endereço de entrega.');
+            document.getElementById('inputAddress').focus();
+            return;
+          }
+          const city = APP_STATE.cities.find(c => c.id === APP_STATE.selectedCityId);
+          deliveryInfoText = `*Entrega Local:* ${city ? city.nome : ''}\n*Endereço:* ${address}`;
+        } else {
+          deliveryInfoText = `*Modalidade:* Retirada no Local (Rádio Pioneira, Travessa Parque das Crianças, próximo a Lindouro, Pinhão - PR)`;
+        }
+
+        const subtotalInCents = APP_STATE.cart.reduce((sum, item) => sum + (item.precoInCents * item.qty), 0);
+        let discountInCents = 0;
+        if (APP_STATE.appliedCoupon) {
+          if (APP_STATE.appliedCoupon.tipo === 'percentual') {
+            discountInCents = Math.round((subtotalInCents * APP_STATE.appliedCoupon.valor) / 100);
+          } else {
+            discountInCents = Math.min(subtotalInCents, Math.round(APP_STATE.appliedCoupon.valor * 100));
+          }
+        }
+        let shippingInCents = 0;
+        if (APP_STATE.deliveryType === 'local' && APP_STATE.selectedCityId) {
+          const city = APP_STATE.cities.find(c => c.id === APP_STATE.selectedCityId);
+          if (city) shippingInCents = Math.round(city.taxa * 100);
+        }
+        const totalInCents = Math.max(0, subtotalInCents - discountInCents + shippingInCents);
+
+        const lines = [];
+        lines.push(`✨ *Pedido | da Mary* ✨`);
+        lines.push(`_Sex shop e lingerie_\n`);
+        lines.push(`*Olá, Mary! Gostaria de finalizar meu pedido:*`);
+        lines.push(`*Nome / Apelido:* ${clientName}\n`);
+        lines.push(`🛍️ *ITENS ESCOLHIDOS:*`);
+
+        APP_STATE.cart.forEach((item) => {
+          const itemSize = item.size || item.variation || null;
+          const sizePart = itemSize ? ` - Tamanho ${itemSize}` : '';
+          lines.push(`• ${item.qty}x *${item.nome}*${sizePart} (${formatBRL(item.preco)} cada)`);
+        });
+
+        lines.push(``);
+        lines.push(`💰 *RESUMO DO PEDIDO:*`);
+        lines.push(`- Subtotal: ${formatBRL(subtotalInCents / 100)}`);
+        if (discountInCents > 0 && APP_STATE.appliedCoupon) {
+          lines.push(`- Cupom (${APP_STATE.appliedCoupon.codigo}): - ${formatBRL(discountInCents / 100)}`);
+        }
+        lines.push(`- Frete: ${(APP_STATE.deliveryType === 'pickup') ? 'Grátis (Retirada)' : formatBRL(shippingInCents / 100)}`);
+        lines.push(`*TOTAL ESTIMADO: ${formatBRL(totalInCents / 100)}*\n`);
+
+        lines.push(`📍 *DADOS DE ENTREGA:*`);
+        lines.push(deliveryInfoText);
+        if (notes) {
+          lines.push(`*Observações:* ${notes}`);
+        }
+
+        lines.push(`\n🔒 *Aviso:* Solicito embalagem 100% sigilosa e discreta.`);
+        lines.push(`💬 _Forma de pagamento a combinar aqui na nossa conversa._`);
+
+        const message = lines.join('\n');
+        const phone = getActivePhone();
+        const whatsappUrl = `https://wa.me/${encodeURIComponent(phone)}?text=${encodeURIComponent(message)}`;
+
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      }
+
+    })();
+  </script>
+</body>
+</html>

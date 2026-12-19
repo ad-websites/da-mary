@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrativo | da Mary</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1A1A1A">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+
+  <!-- Prevenção de Cache -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <link rel="stylesheet" href="style.css?v=3.2">
+
+  <!-- Firebase Compat CDN (v9.23.0) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <script src="firebase-config.js?v=3.2"></script>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       Tela de Autenticação Administrativa
+       ========================================================================== -->
+  <div id="adminLoginScreen" class="admin-login-screen">
+    <div class="admin-login-card">
+      <div class="admin-login-logo-box">
+        <img
+          src="assets/logo.png"
+          alt="da Mary - Sex shop e lingerie"
+          style="height: 52px; width: auto; object-fit: contain;"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        >
+        <div style="display: none; text-align: center;">
+          <div style="font-family: var(--font-serif); font-style: italic; color: var(--rose-primary); font-size: 1.5rem;">da Mary</div>
+          <div style="font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--rose-gold-light);">Sex shop e lingerie</div>
+        </div>
+      </div>
+
+      <h2 style="font-family: var(--font-serif); font-size: 1.55rem; color: var(--text-wine); margin-bottom: 6px;">Acesso Restrito</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 22px;">
+        Painel da Loja &bull; da Mary
+      </p>
+
+      <form id="adminLoginForm" autocomplete="off">
+        <div class="form-group" style="text-align: left;">
+          <label class="section-label" for="loginUser">E-mail ou Usuário:</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="Digite seu e-mail cadastrado" required autocomplete="off" autocapitalize="none">
+        </div>
+        <div class="form-group" style="text-align: left;">
+          <label class="section-label" for="loginPass">Senha:</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="Digite sua senha de acesso" required autocomplete="off">
+        </div>
+        <div id="loginErrorMsg" style="color: var(--danger); font-size: 0.82rem; margin-bottom: 12px; display: none;"></div>
+        <button type="submit" id="btnLoginSubmit" class="btn-primary" style="margin-top: 8px;">Entrar no Painel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       Painel Principal (Visível pós-login)
+       ========================================================================== -->
+  <div id="adminApp" style="display: none;">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="logo-wrapper">
+          <img
+            src="assets/logo.png"
+            alt="da Mary - Painel"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.add('visible');"
+          >
+          <span class="brand-text-fallback">
+            <span class="brand-title">da Mary</span>
+            <span class="brand-subtitle">Painel Administrativo</span>
+          </span>
+        </div>
+
+        <div class="header-actions">
+          <a href="index.html" target="_blank" class="btn-header-icon" style="padding: 8px 16px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            <span>Ver Catálogo</span>
+          </a>
+          <button id="btnAdminLogout" class="btn-header-icon" style="border-color: rgba(226, 158, 180, 0.35); color: #F8C9D8; padding: 8px 16px;" type="button">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-container">
+      <!-- Navegação das Abas -->
+      <nav class="admin-nav" role="tablist">
+        <button class="admin-nav-btn active" data-tab="tab-products" type="button">Produtos & Peças</button>
+        <button class="admin-nav-btn" data-tab="tab-shipping" type="button">Cidades & Taxas de Frete</button>
+        <button class="admin-nav-btn" data-tab="tab-coupons" type="button">Cupons de Desconto</button>
+        <button class="admin-nav-btn" data-tab="tab-settings" type="button">Configurações & WhatsApp</button>
+      </nav>
+
+      <!-- ======================================================================
+           ABA 1: PRODUTOS (Com Preview WYSIWYG ao Vivo & Links de Imagem)
+           ====================================================================== -->
+      <div id="tab-products" class="admin-tab-pane active">
+        <div class="admin-grid">
+          <div>
+            <div class="admin-card">
+              <h3 class="admin-card-title" id="formProductTitle">Adicionar Nova Peça</h3>
+
+              <form id="productForm">
+                <input type="hidden" id="prodId">
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+                  <div class="form-group">
+                    <label class="section-label" for="prodNome">Nome da Peça / Produto *</label>
+                    <input type="text" id="prodNome" class="form-control" required placeholder="Ex: Conjunto de Lingerie em Renda Rosé">
+                  </div>
+                  <div class="form-group">
+                    <label class="section-label" for="prodSku">Código / SKU</label>
+                    <input type="text" id="prodSku" class="form-control" placeholder="LIN-001">
+                  </div>
+                </div>
+
+                <!-- Categorias na ordem oficial da loja -->
+                <div class="form-group">
+                  <label class="section-label" for="prodCategoria">Categoria</label>
+                  <select id="prodCategoria" class="form-control">
+                    <option value="Sexshop">Sexshop</option>
+                    <option value="Lingerie" selected>Lingerie</option>
+                    <option value="Pijamas">Pijamas</option>
+                    <option value="Biquínis">Biquínis</option>
+                    <option value="Modeladoras">Modeladoras</option>
+                    <option value="Novidades">Novidades</option>
+                    <option value="Promoções">Promoções</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="section-label" for="prodDescricao">Descrição & Detalhes</label>
+                  <textarea id="prodDescricao" class="form-control" rows="3" placeholder="Descreva o tecido, modelagem, conforto e diferenciais da peça..."></textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <div class="form-group">
+                    <label class="section-label" for="prodPrecoOriginal">Preço Original (R$) *</label>
+                    <input type="number" step="0.01" min="0" id="prodPrecoOriginal" class="form-control" required placeholder="149.90">
+                  </div>
+                  <div class="form-group">
+                    <label class="section-label" for="prodPrecoPromocional">Preço Promocional (R$)</label>
+                    <input type="number" step="0.01" min="0" id="prodPrecoPromocional" class="form-control" placeholder="124.90 (ou 0 se não houver)">
+                  </div>
+                </div>
+
+                <div class="form-group admin-images-box">
+                  <label class="section-label">Imagens do Produto (Links / URLs Diretas)</label>
+                  <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Cole URLs diretas de imagem (<code>https://...</code>). Links de pastas do Google Drive ou posts do Instagram não são links diretos de arquivo.
+                  </p>
+
+                  <div id="imageUrlsList"></div>
+
+                  <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+                    <button type="button" id="btnAddImageUrl" class="btn-secondary" style="font-size: 0.82rem; padding: 8px 16px;">+ Adicionar Outro Link</button>
+                    <button type="button" id="btnBulkImageUrls" class="btn-secondary" style="font-size: 0.82rem; padding: 8px 16px;">Colar Múltiplos Links</button>
+                  </div>
+                </div>
+
+                <div class="form-group admin-sizes-box">
+                  <label class="section-label" style="margin-bottom: 4px;">Tamanhos disponíveis</label>
+                  <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Opcional — marque os tamanhos disponíveis ou deixe tudo desmarcado para produtos sem tamanho (ex.: itens de sexshop).
+                  </p>
+
+                  <!-- Referência exibida automaticamente ao editar produto antigo com texto livre -->
+                  <div id="legacyVariationBanner" class="legacy-variation-banner" style="display: none;">
+                    <strong>Referência do cadastro antigo:</strong> <span id="legacyVariationText"></span><br>
+                    <small style="color: var(--text-muted);">Marque abaixo os tamanhos correspondentes e salve para atualizar este produto.</small>
+                  </div>
+
+                  <span class="admin-size-sublabel">Tamanhos padrão</span>
+                  <div class="admin-size-grid" id="standardSizesGrid">
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="PP"><span>PP</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="P"><span>P</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="M"><span>M</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="G"><span>G</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="GG"><span>GG</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="XG"><span>XG</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="G1"><span>G1</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="G2"><span>G2</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="G3"><span>G3</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="Único"><span>Único</span></label>
+                  </div>
+
+                  <span class="admin-size-sublabel">Numeração (biquínis, modeladoras e peças numeradas)</span>
+                  <div class="admin-size-grid" id="numericSizesGrid">
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="34"><span>34</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="36"><span>36</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="38"><span>38</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="40"><span>40</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="42"><span>42</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="44"><span>44</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="46"><span>46</span></label>
+                    <label class="size-checkbox-pill"><input type="checkbox" name="prodSize" value="48"><span>48</span></label>
+                  </div>
+
+                  <span class="admin-size-sublabel">Adicionar outro tamanho</span>
+                  <div class="admin-custom-size-row">
+                    <input type="text" id="inputCustomSize" class="form-control" placeholder="Ex: 50, 42B, G4, Plus...">
+                    <button type="button" id="btnAddCustomSize" class="btn-secondary" style="white-space: nowrap; padding: 0 18px;">+ Adicionar</button>
+                  </div>
+                  <div id="customSizesTags" class="custom-sizes-tags"></div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px;">
+                  <label style="font-size: 0.84rem; display: flex; align-items: center; gap: 8px; color: var(--text-wine); cursor: pointer;">
+                    <input type="checkbox" id="prodNovidade"> Marcar Novidade
+                  </label>
+                  <label style="font-size: 0.84rem; display: flex; align-items: center; gap: 8px; color: var(--text-wine); cursor: pointer;">
+                    <input type="checkbox" id="prodForaDeEstoque"> Esgotado
+                  </label>
+                  <label style="font-size: 0.84rem; display: flex; align-items: center; gap: 8px; color: var(--text-wine); cursor: pointer;">
+                    <input type="checkbox" id="prodDestacarEstoqueBaixo"> Poucas Unidades
+                  </label>
+                </div>
+
+                <div class="form-group" id="groupEstoqueBaixoQtd" style="margin-top: 12px; display: none;">
+                  <label class="section-label" for="prodEstoqueBaixoQtd">Quantidade Restante:</label>
+                  <input type="number" min="1" max="99" id="prodEstoqueBaixoQtd" class="form-control" value="3">
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap;">
+                  <button type="submit" id="btnSaveProduct" class="btn-primary" style="flex: 1; min-width: 180px;">Salvar Peça</button>
+                  <button type="button" id="btnCancelEdit" class="btn-secondary" style="display: none;">Cancelar Edição</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tabela de Produtos Cadastrados -->
+            <div class="admin-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;">
+                <h3 class="admin-card-title" style="margin-bottom: 0; border: none; padding-bottom: 0;">Peças Cadastradas (<span id="totalProductsCount">0</span>)</h3>
+                <input type="search" id="adminProductSearch" class="form-control" placeholder="Filtrar por nome ou código..." style="max-width: 260px; padding: 8px 14px;">
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Foto</th>
+                      <th>Nome / SKU</th>
+                      <th>Categoria</th>
+                      <th>Preço</th>
+                      <th>Status</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview WYSIWYG ao Vivo -->
+          <div>
+            <div class="wysiwyg-preview-container">
+              <div class="section-label" style="text-align: center; margin-bottom: 12px;">
+                Preview ao Vivo (Como aparecerá no Catálogo)
+              </div>
+              <div id="wysiwygPreviewBox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           ABA 2: TAXAS DE ENTREGA POR CIDADE / BAIRRO
+           ====================================================================== -->
+      <div id="tab-shipping" class="admin-tab-pane">
+        <div class="admin-card">
+          <h3 class="admin-card-title">Configurar Bairros e Taxas de Entrega</h3>
+          <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 18px;">
+            Estas opções aparecerão na sacola de compras do cliente ao selecionar "Entrega Local".
+          </p>
+
+          <form id="shippingForm" style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+            <input type="hidden" id="cityId">
+            <input type="text" id="cityName" class="form-control" placeholder="Nome da Cidade / Região / Bairro" style="flex: 2; min-width: 200px;" required>
+            <input type="number" step="0.01" min="0" id="cityFee" class="form-control" placeholder="Taxa (R$)" style="flex: 1; min-width: 120px;" required>
+            <button type="submit" class="btn-primary" style="width: auto; padding: 0 26px;">Adicionar / Salvar</button>
+          </form>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cidade / Região</th>
+                  <th>Taxa de Frete</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="citiesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           ABA 3: CUPONS DE DESCONTO
+           ====================================================================== -->
+      <div id="tab-coupons" class="admin-tab-pane">
+        <div class="admin-card">
+          <h3 class="admin-card-title">Gestão de Cupons de Desconto</h3>
+
+          <form id="couponForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) 130px; gap: 12px; margin-bottom: 24px; align-items: end;">
+            <input type="hidden" id="couponId">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="section-label" for="couponCode">Código</label>
+              <input type="text" id="couponCode" class="form-control" placeholder="EX: BEMVINDA" style="text-transform: uppercase;" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="section-label" for="couponType">Tipo</label>
+              <select id="couponType" class="form-control">
+                <option value="percentual">Percentual (%)</option>
+                <option value="fixo">Valor Fixo (R$)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="section-label" for="couponValue">Valor</label>
+              <input type="number" step="0.01" min="0" id="couponValue" class="form-control" placeholder="10" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Salvar</button>
+          </form>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Tipo</th>
+                  <th>Desconto</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="couponsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           ABA 4: CONFIGURAÇÕES & WHATSAPP
+           ====================================================================== -->
+      <div id="tab-settings" class="admin-tab-pane">
+        <div class="admin-card" style="max-width: 680px;">
+          <h3 class="admin-card-title">Configurações de Contato e Atendimento</h3>
+
+          <form id="settingsForm">
+            <div class="form-group">
+              <label class="section-label" for="settingStoreName">Nome da Loja</label>
+              <input type="text" id="settingStoreName" class="form-control" value="da Mary" required>
+            </div>
+
+            <div class="form-group">
+              <label class="section-label" for="settingWhatsapp">Número do WhatsApp (com DDI e DDD)</label>
+              <input type="tel" id="settingWhatsapp" class="form-control" placeholder="5542988047905" required>
+              <small style="font-size: 0.76rem; color: var(--text-muted);">
+                Apenas números com código do país e DDD (Ex: 5542988047905).
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label class="section-label" for="settingWelcome">Mensagem de Boas-Vindas</label>
+              <textarea id="settingWelcome" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="section-label" for="settingDiscreetNotice">Texto de Garantia de Embalagem Sigilosa</label>
+              <textarea id="settingDiscreetNotice" class="form-control" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 10px; width: auto; padding: 12px 32px;">
+              Salvar Configurações
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal para colar múltiplos links de uma vez -->
+  <div id="modalBulkUrls" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="card-title" style="margin-bottom: 8px;">Colar Múltiplos Links de Imagem</h3>
+      <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+        Insira um link direto de imagem por linha (iniciando com <code>http://</code> ou <code>https://</code>):
+      </p>
+      <textarea id="textareaBulkUrls" class="form-control" rows="6" placeholder="https://exemplo.com/foto1.jpg&#10;https://exemplo.com/foto2.jpg"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+        <button type="button" class="btn-secondary" id="btnCancelBulkUrls">Cancelar</button>
+        <button type="button" class="btn-primary" id="btnConfirmBulkUrls" style="width: auto; padding: 10px 22px;">Aplicar Links</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       Lógica do Painel Administrativo
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const PLACEHOLDER_SVG = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22100%25%22 height=%22100%25%22%3E%3Cdefs%3E%3ClinearGradient id=%22bg%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23FBF3F4%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23F4D9E0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22url(%23bg)%22/%3E%3Cpath d=%22M200 128 C200 128 228 164 228 186 C228 202 215.5 214 200 214 C184.5 214 172 202 172 186 C172 164 200 128 200 128 Z%22 fill=%22%23C45A7C%22 fill-opacity=%220.22%22 stroke=%22%23C45A7C%22 stroke-width=%222%22/%3E%3Ctext x=%22200%22 y=%22266%22 text-anchor=%22middle%22 fill=%22%233B1F2B%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 font-size=%2226%22%3Eda Mary%3C/text%3E%3C/svg%3E";
+
+      window.handleImgError = function (img) {
+        if (img) {
+          img.onerror = null;
+          img.src = PLACEHOLDER_SVG;
+        }
+      };
+
+      let currentImageUrls = [];
+      let customSizes = [];
+      let adminSearchQuery = '';
+
+      function formatBRL(amount) {
+        return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount);
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        checkAuth();
+        setupNavigation();
+        setupSizesInput();
+        setupForms();
+        setupImageUrlsInput();
+        renderWysiwygPreview();
+
+        const searchEl = document.getElementById('adminProductSearch');
+        if (searchEl) {
+          searchEl.addEventListener('input', (e) => {
+            adminSearchQuery = e.target.value.trim().toLowerCase();
+            renderProductsTable();
+          });
+        }
+      });
+
+      // --- TAMANHOS (CHECKBOXES + NUMERAÇÃO + PERSONALIZADO) ---
+      function getPresetSizeCheckboxes() {
+        return Array.from(document.querySelectorAll('input[name="prodSize"]'));
+      }
+
+      function getSelectedSizesFromForm() {
+        const result = [];
+        const seen = new Set();
+
+        getPresetSizeCheckboxes().forEach(cb => {
+          if (cb.checked) {
+            const val = cb.value.trim();
+            const key = val.toLowerCase();
+            if (val && !seen.has(key)) {
+              seen.add(key);
+              result.push(val);
+            }
+          }
+        });
+
+        customSizes.forEach(s => {
+          const val = String(s || '').trim();
+          const key = val.toLowerCase();
+          if (val && !seen.has(key)) {
+            seen.add(key);
+            result.push(val);
+          }
+        });
+
+        return result;
+      }
+
+      function syncCheckboxPillStyles() {
+        getPresetSizeCheckboxes().forEach(cb => {
+          const pill = cb.closest('.size-checkbox-pill');
+          if (pill) pill.classList.toggle('is-checked', cb.checked);
+        });
+      }
+
+      function renderCustomSizeTags() {
+        const container = document.getElementById('customSizesTags');
+        if (!container) return;
+        container.innerHTML = customSizes.map((size, idx) => `
+          <span class="custom-size-tag">
+            ${window.damaryEscapeHtml(size)}
+            <button type="button" onclick="window.removeCustomSize(${idx})" aria-label="Remover tamanho ${window.damaryEscapeHtml(size)}">&times;</button>
+          </span>
+        `).join('');
+      }
+
+      window.removeCustomSize = function (idx) {
+        customSizes.splice(idx, 1);
+        renderCustomSizeTags();
+        renderWysiwygPreview();
+      };
+
+      function addCustomSizeFromInput() {
+        const input = document.getElementById('inputCustomSize');
+        if (!input) return;
+        const raw = input.value.trim();
+        if (!raw) return;
+
+        const parts = raw.split(',').map(p => p.trim()).filter(Boolean);
+        const checkboxes = getPresetSizeCheckboxes();
+
+        parts.forEach(part => {
+          const matchCb = checkboxes.find(cb => cb.value.toLowerCase() === part.toLowerCase());
+          if (matchCb) {
+            matchCb.checked = true;
+          } else {
+            const exists = customSizes.some(s => s.toLowerCase() === part.toLowerCase());
+            if (!exists) customSizes.push(part);
+          }
+        });
+
+        input.value = '';
+        syncCheckboxPillStyles();
+        renderCustomSizeTags();
+        renderWysiwygPreview();
+      }
+
+      function setupSizesInput() {
+        getPresetSizeCheckboxes().forEach(cb => {
+          cb.addEventListener('change', () => {
+            syncCheckboxPillStyles();
+            renderWysiwygPreview();
+          });
+        });
+
+        const btnAddCustom = document.getElementById('btnAddCustomSize');
+        const inputCustom = document.getElementById('inputCustomSize');
+
+        if (btnAddCustom) {
+          btnAddCustom.addEventListener('click', addCustomSizeFromInput);
+        }
+        if (inputCustom) {
+          inputCustom.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addCustomSizeFromInput();
+            }
+          });
+        }
+      }
+
+      function setFormSizesForProduct(product) {
+        const checkboxes = getPresetSizeCheckboxes();
+        checkboxes.forEach(cb => { cb.checked = false; });
+        customSizes = [];
+
+        const legacyBanner = document.getElementById('legacyVariationBanner');
+        const legacyTextEl = document.getElementById('legacyVariationText');
+        if (legacyBanner) legacyBanner.style.display = 'none';
+
+        if (!product) {
+          syncCheckboxPillStyles();
+          renderCustomSizeTags();
+          return;
+        }
+
+        const hasModernSizes = Array.isArray(product.sizes);
+        const legacyList = Array.isArray(product.variacoes) ? product.variacoes : [];
+
+        if (hasModernSizes) {
+          product.sizes.forEach(sizeVal => {
+            const matchCb = checkboxes.find(cb => cb.value.toLowerCase() === String(sizeVal).toLowerCase());
+            if (matchCb) {
+              matchCb.checked = true;
+            } else {
+              customSizes.push(String(sizeVal));
+            }
+          });
+        } else if (legacyList.length > 0) {
+          // Produto antigo com variações em texto livre: exibe texto antigo como referência e pré-marca correspondências exatas
+          if (legacyBanner && legacyTextEl) {
+            legacyTextEl.textContent = legacyList.join(', ');
+            legacyBanner.style.display = 'block';
+          }
+          legacyList.forEach(item => {
+            const matchCb = checkboxes.find(cb => cb.value.toLowerCase() === String(item).toLowerCase());
+            if (matchCb) {
+              matchCb.checked = true;
+            }
+          });
+        }
+
+        syncCheckboxPillStyles();
+        renderCustomSizeTags();
+      }
+
+      // --- AUTENTICAÇÃO ---
+      function checkAuth() {
+        const session = window.DB ? window.DB.getAdminSession() : null;
+        const loginScreen = document.getElementById('adminLoginScreen');
+        const adminApp = document.getElementById('adminApp');
+
+        if (session && session.role === 'admin') {
+          loginScreen.style.display = 'none';
+          adminApp.style.display = 'block';
+          loadAllData();
+          if (window.DB && window.DB.syncAllToRemote) {
+            window.DB.syncAllToRemote().catch(() => {});
+          }
+        } else {
+          loginScreen.style.display = 'flex';
+          adminApp.style.display = 'none';
+          const uInput = document.getElementById('loginUser');
+          const pInput = document.getElementById('loginPass');
+          if (uInput) uInput.value = '';
+          if (pInput) pInput.value = '';
+        }
+      }
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const user = document.getElementById('loginUser').value;
+        const pass = document.getElementById('loginPass').value;
+        const errEl = document.getElementById('loginErrorMsg');
+        const btnSubmit = document.getElementById('btnLoginSubmit');
+
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Autenticando...';
+        errEl.style.display = 'none';
+
+        try {
+          const res = await window.DB.adminLogin(user, pass);
+          if (res.success) {
+            document.getElementById('loginPass').value = '';
+            checkAuth();
+          } else {
+            errEl.textContent = res.message || 'E-mail ou senha incorretos.';
+            errEl.style.display = 'block';
+          }
+        } catch (err) {
+          errEl.textContent = 'Erro ao processar login: ' + err.message;
+          errEl.style.display = 'block';
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Entrar no Painel';
+        }
+      });
+
+      document.getElementById('btnAdminLogout').addEventListener('click', async () => {
+        await window.DB.adminLogout();
+        const uInput = document.getElementById('loginUser');
+        const pInput = document.getElementById('loginPass');
+        if (uInput) uInput.value = '';
+        if (pInput) pInput.value = '';
+        checkAuth();
+      });
+
+      // --- NAVEGAÇÃO DE ABAS ---
+      function setupNavigation() {
+        const tabBtns = document.querySelectorAll('.admin-nav-btn');
+        const tabPanes = document.querySelectorAll('.admin-tab-pane');
+
+        tabBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabPanes.forEach(p => p.classList.remove('active'));
+
+            btn.classList.add('active');
+            const targetPane = document.getElementById(btn.dataset.tab);
+            if (targetPane) targetPane.classList.add('active');
+          });
+        });
+      }
+
+      // --- CARREGAMENTO DE DADOS ---
+      function loadAllData() {
+        renderProductsTable();
+        renderCitiesTable();
+        renderCouponsTable();
+        loadSettingsForm();
+      }
+
+      // --- IMAGENS POR LINK ---
+      function setupImageUrlsInput() {
+        const btnAdd = document.getElementById('btnAddImageUrl');
+        const btnBulk = document.getElementById('btnBulkImageUrls');
+        const modalBulk = document.getElementById('modalBulkUrls');
+        const btnCancelBulk = document.getElementById('btnCancelBulkUrls');
+        const btnConfirmBulk = document.getElementById('btnConfirmBulkUrls');
+        const textareaBulk = document.getElementById('textareaBulkUrls');
+
+        btnAdd.addEventListener('click', () => {
+          currentImageUrls.push('');
+          renderImageInputs();
+        });
+
+        btnBulk.addEventListener('click', () => {
+          textareaBulk.value = currentImageUrls.filter(Boolean).join('\n');
+          modalBulk.classList.add('open');
+        });
+
+        btnCancelBulk.addEventListener('click', () => {
+          modalBulk.classList.remove('open');
+        });
+
+        btnConfirmBulk.addEventListener('click', () => {
+          const lines = textareaBulk.value.split('\n')
+            .map(l => l.trim())
+            .filter(l => window.damaryIsValidImageUrl(l));
+          currentImageUrls = lines.length > 0 ? lines : [''];
+          modalBulk.classList.remove('open');
+          renderImageInputs();
+          renderWysiwygPreview();
+        });
+
+        if (currentImageUrls.length === 0) {
+          currentImageUrls.push('');
+        }
+        renderImageInputs();
+      }
+
+      function renderImageInputs() {
+        const container = document.getElementById('imageUrlsList');
+        container.innerHTML = currentImageUrls.map((url, index) => `
+          <div class="image-link-item">
+            <img
+              src="${window.damaryEscapeHtml(url || PLACEHOLDER_SVG)}"
+              class="image-link-thumb"
+              alt="Miniatura"
+              onerror="window.handleImgError(this)"
+            >
+            <input
+              type="text"
+              class="form-control"
+              placeholder="https://exemplo.com/imagem.jpg"
+              value="${window.damaryEscapeHtml(url)}"
+              oninput="window.updateImageUrl(${index}, this.value)"
+              style="flex-grow: 1;"
+            >
+            <button type="button" class="btn-secondary" style="padding: 0 12px; min-height: 40px; color: var(--danger);" onclick="window.removeImageUrl(${index})" title="Remover link">&times;</button>
+          </div>
+        `).join('');
+      }
+
+      window.updateImageUrl = function (index, value) {
+        currentImageUrls[index] = value.trim();
+        renderWysiwygPreview();
+      };
+
+      window.removeImageUrl = function (index) {
+        currentImageUrls.splice(index, 1);
+        if (currentImageUrls.length === 0) currentImageUrls.push('');
+        renderImageInputs();
+        renderWysiwygPreview();
+      };
+
+      // --- WYSIWYG PREVIEW EM TEMPO REAL ---
+      function renderWysiwygPreview() {
+        const previewBox = document.getElementById('wysiwygPreviewBox');
+        if (!previewBox) return;
+
+        const nome = document.getElementById('prodNome').value.trim() || 'Nome da Peça';
+        const categoria = document.getElementById('prodCategoria').value;
+        const descricao = document.getElementById('prodDescricao').value.trim() || 'Descrição delicada dos detalhes e caimento da peça...';
+        const precoOriginal = parseFloat(document.getElementById('prodPrecoOriginal').value) || 0;
+        const precoPromocional = parseFloat(document.getElementById('prodPrecoPromocional').value) || 0;
+        const foraDeEstoque = document.getElementById('prodForaDeEstoque').checked;
+        const novidade = document.getElementById('prodNovidade').checked;
+        const destacarEstoqueBaixo = document.getElementById('prodDestacarEstoqueBaixo').checked;
+        const estoqueBaixoQtd = parseInt(document.getElementById('prodEstoqueBaixoQtd').value, 10) || 3;
+
+        const hasPromo = precoPromocional > 0 && precoPromocional < precoOriginal;
+        const currentPrice = hasPromo ? precoPromocional : precoOriginal;
+        let discountPercent = 0;
+        if (hasPromo && precoOriginal > 0) {
+          discountPercent = Math.round(((precoOriginal - precoPromocional) / precoOriginal) * 100);
+        }
+
+        const validImages = currentImageUrls.filter(u => window.damaryIsValidImageUrl(u));
+        const previewImg = validImages.length > 0 ? validImages[0] : PLACEHOLDER_SVG;
+
+        let badges = '';
+        if (foraDeEstoque) {
+          badges += `<span class="badge badge-soldout">Esgotado</span>`;
+        } else {
+          if (hasPromo && discountPercent > 0) {
+            badges += `<span class="badge badge-discount">-${discountPercent}%</span>`;
+          }
+          if (novidade) {
+            badges += `<span class="badge badge-new">Novidade</span>`;
+          }
+          if (destacarEstoqueBaixo && estoqueBaixoQtd > 0) {
+            badges += `<span class="badge badge-stock">Últimas ${estoqueBaixoQtd} un.</span>`;
+          }
+        }
+
+        const selectedSizes = getSelectedSizesFromForm();
+        const previewSizesHtml = selectedSizes.length > 0 ? `
+          <div class="card-sizes-box">
+            <span class="card-sizes-label">Tamanho:</span>
+            <div class="size-pills-group">
+              ${selectedSizes.map((s, idx) => `<button type="button" class="size-pill ${idx === 0 ? 'active' : ''}">${window.damaryEscapeHtml(s)}</button>`).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        previewBox.innerHTML = `
+          <article class="product-card" style="max-width: 330px; margin: 0 auto;">
+            <div class="card-badges">${badges}</div>
+            <div class="card-slider-wrapper">
+              <img
+                src="${window.damaryEscapeHtml(previewImg)}"
+                alt="Preview da peça"
+                class="product-image admin-preview-img"
+                onerror="window.handleImgError(this)"
+              >
+            </div>
+            <div class="card-content">
+              <span class="card-category">${window.damaryEscapeHtml(categoria)}</span>
+              <h4 class="card-title">${window.damaryEscapeHtml(nome)}</h4>
+              <p class="card-desc">${window.damaryEscapeHtml(descricao)}</p>
+              <div class="card-prices">
+                <span class="price-current">${formatBRL(currentPrice)}</span>
+                ${hasPromo ? `<span class="price-old">${formatBRL(precoOriginal)}</span>` : ''}
+              </div>
+              ${previewSizesHtml}
+              <div class="card-actions">
+                <button type="button" class="btn-primary" ${foraDeEstoque ? 'disabled' : ''}>
+                  ${foraDeEstoque ? 'Indisponível' : 'Pedir no WhatsApp'}
+                </button>
+                <button type="button" class="btn-bag" ${foraDeEstoque ? 'disabled' : ''}>
+                  ${foraDeEstoque ? 'Esgotado' : 'Adicionar à sacola'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // --- CONFIGURAÇÃO DOS FORMULÁRIOS ---
+      function setupForms() {
+        ['prodNome', 'prodCategoria', 'prodDescricao', 'prodPrecoOriginal', 'prodPrecoPromocional', 'prodEstoqueBaixoQtd'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', renderWysiwygPreview);
+        });
+        ['prodForaDeEstoque', 'prodNovidade', 'prodDestacarEstoqueBaixo'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('change', () => {
+              if (id === 'prodDestacarEstoqueBaixo') {
+                document.getElementById('groupEstoqueBaixoQtd').style.display = el.checked ? 'block' : 'none';
+              }
+              renderWysiwygPreview();
+            });
+          }
+        });
+
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const prodId = document.getElementById('prodId').value;
+          const nome = document.getElementById('prodNome').value.trim();
+          const sku = document.getElementById('prodSku').value.trim();
+          const categoria = document.getElementById('prodCategoria').value;
+          const descricao = document.getElementById('prodDescricao').value.trim();
+          const precoOriginal = parseFloat(document.getElementById('prodPrecoOriginal').value) || 0;
+          const precoPromocional = parseFloat(document.getElementById('prodPrecoPromocional').value) || 0;
+          const sizes = getSelectedSizesFromForm();
+          const foraDeEstoque = document.getElementById('prodForaDeEstoque').checked;
+          const novidade = document.getElementById('prodNovidade').checked;
+          const destacarEstoqueBaixo = document.getElementById('prodDestacarEstoqueBaixo').checked;
+          const estoqueBaixoQtd = parseInt(document.getElementById('prodEstoqueBaixoQtd').value, 10) || 0;
+
+          if (precoPromocional > 0 && precoPromocional >= precoOriginal) {
+            alert('Atenção: O preço promocional deve ser estritamente menor que o preço original.');
+            document.getElementById('prodPrecoPromocional').focus();
+            return;
+          }
+
+          if (sku) {
+            const allProducts = window.DB.getProducts();
+            const skuConflict = allProducts.find(p => p.sku && p.sku.toUpperCase() === sku.toUpperCase() && p.id !== prodId);
+            if (skuConflict) {
+              alert(`Já existe outro produto cadastrado com o código/SKU "${sku}". Por favor, utilize um código único.`);
+              document.getElementById('prodSku').focus();
+              return;
+            }
+          }
+
+          const validImages = currentImageUrls.filter(u => window.damaryIsValidImageUrl(u));
+          if (validImages.length === 0) {
+            const usePlaceholder = confirm('Nenhuma URL direta de imagem válida foi informada. Deseja salvar utilizando a imagem ilustrativa padrão da loja?');
+            if (!usePlaceholder) return;
+          }
+
+          const btnSubmit = document.getElementById('btnSaveProduct');
+          btnSubmit.disabled = true;
+          btnSubmit.textContent = 'Salvando...';
+
+          try {
+            const productData = {
+              id: prodId || undefined,
+              sku,
+              nome,
+              categoria,
+              descricao,
+              precoOriginal,
+              precoPromocional,
+              imagens: validImages,
+              sizes,
+              variacoes: [...sizes],
+              foraDeEstoque,
+              novidade,
+              destacarEstoqueBaixo,
+              estoqueBaixoQtd
+            };
+
+            const saved = window.DB.saveProduct(productData);
+            if (saved && saved._remotePromise) {
+              await saved._remotePromise;
+            }
+            alert('Peça salva com sucesso!');
+
+            resetProductForm();
+            renderProductsTable();
+          } finally {
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = 'Salvar Peça';
+          }
+        });
+
+        document.getElementById('btnCancelEdit').addEventListener('click', resetProductForm);
+
+        document.getElementById('shippingForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('cityId').value;
+          const nome = document.getElementById('cityName').value.trim();
+          const taxa = parseFloat(document.getElementById('cityFee').value) || 0;
+
+          window.DB.saveCity({ id: id || undefined, nome, taxa });
+          document.getElementById('cityId').value = '';
+          document.getElementById('cityName').value = '';
+          document.getElementById('cityFee').value = '';
+          renderCitiesTable();
+        });
+
+        document.getElementById('couponForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('couponId').value;
+          const codigo = document.getElementById('couponCode').value.trim();
+          const tipo = document.getElementById('couponType').value;
+          const valor = parseFloat(document.getElementById('couponValue').value) || 0;
+
+          window.DB.saveCoupon({ id: id || undefined, codigo, tipo, valor, ativo: true });
+          document.getElementById('couponId').value = '';
+          document.getElementById('couponCode').value = '';
+          document.getElementById('couponValue').value = '';
+          renderCouponsTable();
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nomeLoja = document.getElementById('settingStoreName').value.trim();
+          const whatsapp = document.getElementById('settingWhatsapp').value.trim();
+          const mensagemBoasVindas = document.getElementById('settingWelcome').value.trim();
+          const avisoEmbalagem = document.getElementById('settingDiscreetNotice').value.trim();
+
+          window.DB.saveSettings({ nomeLoja, whatsapp, mensagemBoasVindas, avisoEmbalagem });
+          alert('Configurações salvas com sucesso!');
+        });
+      }
+
+      function resetProductForm() {
+        document.getElementById('productForm').reset();
+        document.getElementById('prodId').value = '';
+        document.getElementById('formProductTitle').textContent = 'Adicionar Nova Peça';
+        document.getElementById('btnCancelEdit').style.display = 'none';
+        document.getElementById('groupEstoqueBaixoQtd').style.display = 'none';
+        setFormSizesForProduct(null);
+        const inputCustom = document.getElementById('inputCustomSize');
+        if (inputCustom) inputCustom.value = '';
+        currentImageUrls = [''];
+        renderImageInputs();
+        renderWysiwygPreview();
+      }
+
+      // --- RENDERIZAÇÃO DAS TABELAS ---
+      function renderProductsTable() {
+        const tbody = document.getElementById('productsTableBody');
+        const countEl = document.getElementById('totalProductsCount');
+        let products = window.DB.getProducts();
+
+        if (adminSearchQuery) {
+          products = products.filter(p =>
+            (p.nome || '').toLowerCase().includes(adminSearchQuery) ||
+            (p.sku || '').toLowerCase().includes(adminSearchQuery) ||
+            (p.categoria || '').toLowerCase().includes(adminSearchQuery)
+          );
+        }
+
+        countEl.textContent = products.length;
+
+        tbody.innerHTML = products.map(p => {
+          const img = (Array.isArray(p.imagens) && p.imagens.length > 0) ? p.imagens[0] : PLACEHOLDER_SVG;
+          const preco = (p.precoPromocional > 0 && p.precoPromocional < p.precoOriginal)
+            ? `<strong>${formatBRL(p.precoPromocional)}</strong> <small style="text-decoration: line-through; color: var(--text-subtle);">${formatBRL(p.precoOriginal)}</small>`
+            : `<strong>${formatBRL(p.precoOriginal)}</strong>`;
+
+          const prodSizes = window.damaryGetProductSizes ? window.damaryGetProductSizes(p) : (p.sizes || p.variacoes || []);
+          const sizesLabel = prodSizes.length > 0
+            ? `Tamanhos: ${prodSizes.join(', ')}`
+            : 'Sem tamanho';
+
+          return `
+            <tr>
+              <td>
+                <img src="${window.damaryEscapeHtml(img)}" class="image-link-thumb" alt="${window.damaryEscapeHtml(p.nome)}" onerror="window.handleImgError(this)">
+              </td>
+              <td>
+                <strong>${window.damaryEscapeHtml(p.nome)}</strong><br>
+                <small style="color: var(--text-muted);">${window.damaryEscapeHtml(p.sku || 'Sem SKU')} &bull; ${window.damaryEscapeHtml(sizesLabel)}</small>
+              </td>
+              <td>${window.damaryEscapeHtml(p.categoria)}</td>
+              <td>${preco}</td>
+              <td>
+                ${p.foraDeEstoque ? '<span class="badge badge-soldout">Esgotado</span>' : '<span style="color: var(--success); font-weight: 500;">Disponível</span>'}
+              </td>
+              <td>
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="btn-secondary" style="padding: 4px 12px; min-height: 34px; font-size: 0.76rem;" onclick="window.editProduct('${window.damaryEscapeHtml(p.id)}')">Editar</button>
+                  <button type="button" class="btn-secondary" style="padding: 4px 12px; min-height: 34px; font-size: 0.76rem; color: var(--danger);" onclick="window.deleteProduct('${window.damaryEscapeHtml(p.id)}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      window.editProduct = function (id) {
+        const product = window.DB.getProducts().find(p => p.id === id);
+        if (!product) return;
+
+        document.getElementById('prodId').value = product.id;
+        document.getElementById('prodNome').value = product.nome;
+        document.getElementById('prodSku').value = product.sku || '';
+        document.getElementById('prodCategoria').value = product.categoria;
+        document.getElementById('prodDescricao').value = product.descricao || '';
+        document.getElementById('prodPrecoOriginal').value = product.precoOriginal;
+        document.getElementById('prodPrecoPromocional').value = product.precoPromocional || '';
+        setFormSizesForProduct(product);
+        document.getElementById('prodForaDeEstoque').checked = !!product.foraDeEstoque;
+        document.getElementById('prodNovidade').checked = !!product.novidade;
+        document.getElementById('prodDestacarEstoqueBaixo').checked = !!product.destacarEstoqueBaixo;
+        document.getElementById('prodEstoqueBaixoQtd').value = product.estoqueBaixoQtd || 3;
+        document.getElementById('groupEstoqueBaixoQtd').style.display = product.destacarEstoqueBaixo ? 'block' : 'none';
+
+        currentImageUrls = Array.isArray(product.imagens) && product.imagens.length > 0 ? [...product.imagens] : [''];
+        renderImageInputs();
+
+        document.getElementById('formProductTitle').textContent = 'Editar Peça: ' + product.nome;
+        document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+        renderWysiwygPreview();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.deleteProduct = function (id) {
+        if (confirm('Tem certeza de que deseja remover esta peça?')) {
+          window.DB.deleteProduct(id);
+          renderProductsTable();
+          resetProductForm();
+        }
+      };
+
+      function renderCitiesTable() {
+        const tbody = document.getElementById('citiesTableBody');
+        const cities = window.DB.getCities();
+        tbody.innerHTML = cities.map(c => `
+          <tr>
+            <td><strong>${window.damaryEscapeHtml(c.nome)}</strong></td>
+            <td>${formatBRL(c.taxa)}</td>
+            <td>
+              <button type="button" class="btn-secondary" style="padding: 4px 12px; min-height: 34px; font-size: 0.76rem; color: var(--danger);" onclick="window.deleteCity('${window.damaryEscapeHtml(c.id)}')">Excluir</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      window.deleteCity = function (id) {
+        if (confirm('Remover esta localidade de entrega?')) {
+          window.DB.deleteCity(id);
+          renderCitiesTable();
+        }
+      };
+
+      function renderCouponsTable() {
+        const tbody = document.getElementById('couponsTableBody');
+        const coupons = window.DB.getCoupons();
+        tbody.innerHTML = coupons.map(c => `
+          <tr>
+            <td><code>${window.damaryEscapeHtml(c.codigo)}</code></td>
+            <td>${c.tipo === 'percentual' ? 'Percentual (%)' : 'Fixo (R$)'}</td>
+            <td>${c.tipo === 'percentual' ? c.valor + '%' : formatBRL(c.valor)}</td>
+            <td>${c.ativo ? '<span style="color: var(--success); font-weight: 500;">Ativo</span>' : '<span style="color: var(--text-subtle);">Inativo</span>'}</td>
+            <td>
+              <button type="button" class="btn-secondary" style="padding: 4px 12px; min-height: 34px; font-size: 0.76rem; color: var(--danger);" onclick="window.deleteCoupon('${window.damaryEscapeHtml(c.id)}')">Excluir</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      window.deleteCoupon = function (id) {
+        if (confirm('Remover este cupom de desconto?')) {
+          window.DB.deleteCoupon(id);
+          renderCouponsTable();
+        }
+      };
+
+      function loadSettingsForm() {
+        const s = window.DB.getSettings();
+        document.getElementById('settingStoreName').value = s.nomeLoja || '';
+        document.getElementById('settingWhatsapp').value = s.whatsapp || '';
+        document.getElementById('settingWelcome').value = s.mensagemBoasVindas || '';
+        document.getElementById('settingDiscreetNotice').value = s.avisoEmbalagem || '';
+      }
+
+    })();
+  </script>
+</body>
+</html>

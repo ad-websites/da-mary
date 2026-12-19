@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBF3F4"/>
+      <stop offset="55%" stop-color="#F4D9E0"/>
+      <stop offset="100%" stop-color="#EBC4CF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#F4D9E0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+  <rect x="28" y="28" width="544" height="544" rx="20" fill="none" stroke="#D4A59A" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Cabide minimalista e silhueta delicada de lingerie -->
+  <g fill="none" stroke="#C45A7C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(300, 260)">
+    <path d="M0 -88 C0 -98, 12 -102, 16 -93 C19 -86, 8 -80, 0 -75 L0 -62"/>
+    <path d="M0 -62 L-85 -18 C-92 -14, -90 -5, -82 -5 L82 -5 C90 -5, 92 -14, 85 -18 Z" stroke="#D4A59A"/>
+    <path d="M-46 -5 L-46 28 M46 -5 L46 28"/>
+    <path d="M-58 28 C-58 62, -14 70, 0 46 C14 70, 58 62, 58 28 C44 22, 16 28, 0 42 C-16 28, -44 22, -58 28 Z" fill="#C45A7C" fill-opacity="0.12"/>
+    <path d="M-54 64 Q0 82 54 64" stroke-dasharray="3 6" stroke-opacity="0.7"/>
+    <circle cx="0" cy="46" r="3" fill="#C45A7C"/>
+  </g>
+  <text x="300" y="425" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-style="italic" fill="#3B1F2B">da Mary</text>
+  <text x="300" y="458" text-anchor="middle" font-family="sans-serif" font-size="13" letter-spacing="4" fill="#9A536C">LINGERIE • FOTO ILUSTRATIVA</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBF3F4"/>
+      <stop offset="55%" stop-color="#F6DFE5"/>
+      <stop offset="100%" stop-color="#ECD0D8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#F4D9E0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+  <rect x="28" y="28" width="544" height="544" rx="20" fill="none" stroke="#D4A59A" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Sol delicado e ondas suaves remetendo a moda praia / biquíni -->
+  <g fill="none" stroke="#C45A7C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(300, 260)">
+    <circle cx="0" cy="-26" r="36" stroke="#D4A59A" fill="#D4A59A" fill-opacity="0.16"/>
+    <path d="M0 -82 V-70 M0 18 V24 M-56 -26 H-44 M44 -26 H56 M-39 -65 L-31 -57 M31 -57 L39 -65" stroke="#D4A59A"/>
+    <path d="M-86 30 Q-64 12, -42 30 T2 30 T46 30 T86 30"/>
+    <path d="M-72 54 Q-50 38, -28 54 T16 54 T60 54 T76 54" stroke-opacity="0.65"/>
+    <path d="M-50 76 Q-28 62, -6 76 T38 76 T54 76" stroke-opacity="0.4"/>
+  </g>
+  <text x="300" y="425" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-style="italic" fill="#3B1F2B">da Mary</text>
+  <text x="300" y="458" text-anchor="middle" font-family="sans-serif" font-size="13" letter-spacing="4" fill="#9A536C">BIQUÍNIS • FOTO ILUSTRATIVA</text>
+</svg>
